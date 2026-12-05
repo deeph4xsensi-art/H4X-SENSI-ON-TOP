@@ -194,6 +194,12 @@ body{background:var(--bg-dark);color:var(--text-main);overflow-x:hidden;padding-
 
 <!-- DASHBOARD -->
 <main id="view-dashboard" class="admin-view active">
+<div class="admin-card" id="dbHealthCard" style="margin:12px 0">
+  <h3 style="font-size:14px;margin-bottom:6px"><i class="fas fa-heartbeat"></i> Database Health</h3>
+  <p id="dbHealthInfo" style="font-size:12px;color:var(--text-muted);margin-bottom:8px">Checking...</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-main" onclick="refreshDbHealth()" style="padding:8px 12px;font-size:12px">Check Size</button><button class="btn-main" onclick="optimizeDatabase()" style="padding:8px 12px;font-size:12px">Optimize Now</button></div>
+</div>
+
   <div class="section-title">OVERVIEW <span class="fb-chip off" id="fbChip"><i class="fas fa-circle"></i> Firebase</span></div>
   <div class="stats-grid">
     <div class="stat-card blue"><i class="fas fa-users"></i><h3 id="statUsers">0</h3><p>Users</p></div>
@@ -1082,6 +1088,20 @@ function __mergeArr(base,next,fresh){
   }
   return out.filter(x=>!removed.has(__key(x)));
 }
+/* ===== AUTO-SHRINK: logs are trimmed automatically so the 1MB Firestore document limit is never hit ===== */
+const DOC_SOFT_LIMIT=850000, DOC_HARD_LIMIT=990000;
+function __bytes(s){try{return new TextEncoder().encode(s).length;}catch(e){return s.length*2;}}
+function shrinkDoc(m){
+  const sz=()=>__bytes(JSON.stringify(m));
+  let n=sz();
+  if(n<=DOC_SOFT_LIMIT)return m;
+  const steps=[['visitorLogs',100],['securityLogs',60],['visitorLogs',40],['securityLogs',25],['visitorLogs',10],['securityLogs',10],['notifications',150],['visitorLogs',0],['securityLogs',0],['notifications',60]];
+  for(const [k,keep] of steps){
+    if(Array.isArray(m[k])&&m[k].length>keep){m[k]=keep?m[k].slice(-keep):[];n=sz();}
+    if(n<=DOC_SOFT_LIMIT)break;
+  }
+  return m;
+}
 async function safeCloudWrite(fbDb,data){
   const base=data&&data.__base;
   if(!base){const e=new Error('NOT_LOADED');e.code='NOT_LOADED';throw e;}
@@ -1091,9 +1111,10 @@ async function safeCloudWrite(fbDb,data){
     const snap=await tx.get(ref);
     if(!snap.exists){const e=new Error('MISSING');e.code='MISSING';throw e;}
     const fresh=snap.data();
-    const merged=JSON.parse(JSON.stringify(safeMerge(base,next,fresh)));
+    const merged=shrinkDoc(JSON.parse(JSON.stringify(safeMerge(base,next,fresh))));
     const str=JSON.stringify(merged);
-    if(str.length>1000000){const e=new Error('TOO_BIG');e.code='TOO_BIG';e.bytes=str.length;throw e;}
+    const bytes=__bytes(str);
+    if(bytes>DOC_HARD_LIMIT){const e=new Error('TOO_BIG');e.code='TOO_BIG';e.bytes=bytes;throw e;}
     if(str!==JSON.stringify(fresh))tx.set(ref,merged);
     return merged;
   });
@@ -1101,9 +1122,9 @@ async function safeCloudWrite(fbDb,data){
 function describeSaveError(e,forAdmin){
   const c=e&&e.code;
   if(c==='NOT_LOADED')return 'Server ka data abhi load nahi hua — data safe rakhne ke liye save roka gaya. Thodi der baad try karein.';
-  if(!forAdmin)return 'Save nahi ho paya. Thodi der baad dobara try karein.';
+  if(!forAdmin)return 'Server abhi busy hai. Thodi der baad dobara try karein.';
   if(c==='MISSING')return 'Firebase database document missing hai. Pehle backup restore karein; save nahi kiya.';
-  if(c==='TOO_BIG'||c==='invalid-argument')return 'Database 1MB limit cross kar raha hai'+(e.bytes?' ('+Math.round(e.bytes/1024)+' KB)':'')+'. Gallery se base64 screenshots mat daalo, image LINKS use karo ya purana data delete karo.';
+  if(c==='TOO_BIG'||c==='invalid-argument')return 'Database 1MB limit ke paas hai'+(e.bytes?' ('+Math.round(e.bytes/1024)+' KB)':'')+'. Dashboard > Database Health > "Optimize Now" dabayein.';
   if(c==='permission-denied')return 'Firestore rules ne write block kiya (permission denied). Rules check karein.';
   return 'Firebase save fail hua: '+((e&&e.message)||'unknown');
 }
@@ -1152,6 +1173,37 @@ async function syncToFirebase(data){
     if(dbPendingWrites===0&&deferredSnap){const s=deferredSnap;deferredSnap=null;try{applyRemote(s);}catch(e){console.error(e);}}
   }
 }
+
+/* ===== DATABASE HEALTH: size report + auto compress base64 images + trim logs ===== */
+function __dbBytes(o){try{return new TextEncoder().encode(JSON.stringify(o)).length;}catch(e){return JSON.stringify(o).length*2;}}
+function refreshDbHealth(){
+  const el=document.getElementById('dbHealthInfo');if(!el||!db)return;
+  const total=__dbBytes(db);
+  const parts=Object.keys(db).map(k=>[k,__dbBytes(db[k])]).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const pct=Math.round(total/1048576*100);
+  el.innerHTML='Size: <b style="color:'+(pct>80?'#ff4757':pct>60?'#fbbf24':'#00ff88')+'">'+Math.round(total/1024)+' KB / 1024 KB ('+pct+'%)</b><br>Sabse bade: '+parts.map(p=>p[0]+' '+Math.round(p[1]/1024)+'KB').join(' • ');
+}
+function __recompressDataUrl(u,max,q){return new Promise(r=>{const img=new Image();img.onerror=()=>r(u);img.onload=()=>{try{const sc=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*sc));c.height=Math.max(1,Math.round(img.height*sc));c.getContext('2d').drawImage(img,0,0,c.width,c.height);const out=c.toDataURL('image/jpeg',q);r(out.length<u.length?out:u);}catch(e){r(u);}};img.src=u;});}
+async function __walkCompress(node){
+  let saved=0;
+  if(Array.isArray(node)){for(let i=0;i<node.length;i++){const v=node[i];if(typeof v==='string'&&/^data:image\//.test(v)&&v.length>30000){const o=await __recompressDataUrl(v,700,0.55);saved+=v.length-o.length;node[i]=o;}else if(v&&typeof v==='object')saved+=await __walkCompress(v);}}
+  else if(node&&typeof node==='object'){for(const k of Object.keys(node)){const v=node[k];if(typeof v==='string'&&/^data:image\//.test(v)&&v.length>30000){const o=await __recompressDataUrl(v,700,0.55);saved+=v.length-o.length;node[k]=o;}else if(v&&typeof v==='object')saved+=await __walkCompress(v);}}
+  return saved;
+}
+async function optimizeDatabase(){
+  if(!dbHydratedFromFirebase){showToast('Data abhi load ho raha hai, thodi der baad try karein','error');return;}
+  const before=__dbBytes(db);
+  showToast('Optimize ho raha hai...');
+  let saved=0;
+  try{saved=await __walkCompress(db);}catch(e){console.warn(e);}
+  if(Array.isArray(db.visitorLogs))db.visitorLogs=db.visitorLogs.slice(-100);
+  if(Array.isArray(db.securityLogs))db.securityLogs=db.securityLogs.slice(-60);
+  if(Array.isArray(db.notifications))db.notifications=db.notifications.slice(-200);
+  const ok=await persist();
+  refreshDbHealth();
+  showToast(ok?('✅ Optimize done: '+Math.round(before/1024)+'KB → '+Math.round(__dbBytes(db)/1024)+'KB'):'❌ Optimize save fail hua','error');
+}
+setInterval(()=>{try{refreshDbHealth();}catch(e){}},15000);
 async function persist(){
   if(!dbHydratedFromFirebase){showToast('Firebase ka existing data abhi load nahi hua. Data safe rakhne ke liye Save roka gaya. Thodi der baad try karein.','error');return false;}
   try{
@@ -1207,13 +1259,21 @@ function applyRemote(snap){
   }
 }
 
-function startRealtimeListener(){
+let _admUnsub=null,_admRetry=0;
+function startRealtimeListener(force){
   if(!fbReady || !fbDb)return;
-  fbDb.collection('app').doc('data').onSnapshot(snap=>{
+  if(_admUnsub){ if(!force)return; try{_admUnsub();}catch(e){} _admUnsub=null; }
+  _admUnsub=fbDb.collection('app').doc('data').onSnapshot(snap=>{
+    _admRetry=0;
     dbHydratedFromFirebase=true;
     if(dbPendingWrites>0){deferredSnap=snap;return;}
     applyRemote(snap);
-  }, err=>{dbHydratedFromFirebase=false;console.warn("Listener error:", err);showToast('Firebase se existing data load nahi hua. Abhi koi Save nahi kiya ja sakta.','error');});
+  }, err=>{
+    dbHydratedFromFirebase=false;console.warn("Listener error:", err);
+    try{_admUnsub&&_admUnsub();}catch(e){} _admUnsub=null;
+    if(_admRetry===0)showToast('Firebase se data load nahi hua. Auto-retry ho raha hai...','error');
+    setTimeout(()=>startRealtimeListener(),Math.min(30000,2000*Math.pow(2,_admRetry++)));
+  });
 }
 
 function playNotificationSound(){
@@ -1242,7 +1302,7 @@ function showToast(msg,type='success'){
 function logSecurityEvent(type, details){
   if(!db.securityLogs) db.securityLogs=[];
   db.securityLogs.push({id:'SEC'+Date.now(),type,details,time:Date.now(),ip:'admin'});
-  if(db.securityLogs.length>500) db.securityLogs=db.securityLogs.slice(-500);
+  if(db.securityLogs.length>100) db.securityLogs=db.securityLogs.slice(-100);
   persist();
 }
 
@@ -2490,4 +2550,4 @@ loadFirebase(()=>{
 });
 </script>
 </body>
-  </html>
+                                                                                             </html>
