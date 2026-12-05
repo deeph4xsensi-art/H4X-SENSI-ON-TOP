@@ -1,0 +1,2493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>DRETAIN C - Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--bg-dark:#030509;--bg-panel:#0a0f1c;--bg-glass:rgba(15,23,42,0.7);--text-main:#f8fafc;--text-muted:#8b9bb4;--neon-blue:#00d2ff;--neon-green:#00ff88;--neon-purple:#b83dff;--neon-pink:#ff2a75;--neon-gold:#fbbf24;--neon-red:#ff4757;--border-glass:rgba(255,255,255,0.08)}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg-dark);color:var(--text-main);overflow-x:hidden;padding-bottom:30px}
+#adminLogin{position:fixed;inset:0;background:var(--bg-dark);z-index:9999;display:flex;justify-content:center;align-items:center;padding:20px;transition:.4s;overflow-y:auto}
+#adminLogin.hidden{opacity:0;visibility:hidden}
+.login-box{background:var(--bg-glass);border:1px solid var(--border-glass);backdrop-filter:blur(20px);border-radius:20px;padding:35px 25px;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.8);margin:auto}
+.login-box .logo{width:80px;height:80px;border-radius:50%;background:rgba(0,255,136,.1);border:2px solid var(--neon-green);display:flex;justify-content:center;align-items:center;font-size:34px;color:var(--neon-green);margin:0 auto 20px}
+.login-box h2{font-family:'Oswald',sans-serif;font-size:24px;margin-bottom:5px;letter-spacing:1px}
+.login-box p{font-size:12px;color:var(--text-muted);margin-bottom:25px}
+.input-group{position:relative;margin-bottom:15px}
+.input-group i{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--text-muted)}
+.input-group input{width:100%;background:#000;border:1px solid var(--border-glass);padding:14px 14px 14px 40px;border-radius:10px;color:#fff;outline:none;font-size:14px}
+.input-group input:focus{border-color:var(--neon-green)}
+.btn-login{width:100%;background:var(--neon-green);color:#000;border:none;padding:14px;border-radius:10px;font-weight:800;font-size:14px;cursor:pointer;margin-top:10px}.btn-login:disabled{opacity:.65;cursor:wait}
+.btn-reset-login{width:100%;background:rgba(255,71,87,0.15);color:var(--neon-red);border:1px solid var(--neon-red);padding:12px;border-radius:10px;font-weight:800;font-size:12px;cursor:pointer;margin-top:12px}
+.admin-header{position:sticky;top:0;z-index:1000;background:rgba(3,5,9,.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--border-glass);padding:12px 15px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.brand{display:flex;align-items:center;gap:8px;font-family:'Oswald',sans-serif;font-size:18px;letter-spacing:1px;font-weight:600;flex-shrink:0;}
+.brand i{color:var(--neon-red);font-size:20px}
+.brand span{color:var(--neon-red)}
+.header-actions{display:flex;gap:6px;align-items:center;flex-shrink:0;}
+.icon-btn{background:rgba(255,255,255,.05);border:1px solid var(--border-glass);color:#fff;width:34px;height:34px;border-radius:8px;display:flex;justify-content:center;align-items:center;cursor:pointer;font-size:14px;flex-shrink:0;position:relative}
+.icon-btn.menu{background:linear-gradient(90deg,var(--neon-green),var(--neon-blue));color:#000;border:none}
+.notif-badge{position:absolute;top:-4px;right:-4px;background:var(--neon-red);color:#fff;font-size:9px;font-weight:800;min-width:18px;height:18px;border-radius:9px;display:flex;justify-content:center;align-items:center;padding:0 4px;border:2px solid var(--bg-dark);animation:pulseBan 1.5s infinite}
+.menu-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1500;opacity:0;visibility:hidden;transition:.3s}
+.menu-overlay.open{opacity:1;visibility:visible}
+.drawer-menu{position:fixed;top:0;right:-320px;width:300px;height:100%;background:var(--bg-panel);border-left:1px solid var(--border-glass);z-index:1600;padding:20px;transition:.35s;display:flex;flex-direction:column;overflow-y:auto}
+.drawer-menu.open{right:0}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:15px;border-bottom:1px solid var(--border-glass)}
+.drawer-head h3{font-family:'Oswald';font-size:18px;color:var(--neon-green);display:flex;align-items:center;gap:8px}
+.drawer-head .close-x{background:rgba(255,255,255,.05);border:1px solid var(--border-glass);color:#fff;width:34px;height:34px;border-radius:8px;cursor:pointer}
+.menu-item{display:flex;justify-content:space-between;align-items:center;padding:14px;border-radius:12px;margin-bottom:6px;cursor:pointer;border:1px solid transparent}
+.menu-item:hover,.menu-item.active{background:rgba(0,255,136,.08);border-color:rgba(0,255,136,.3)}
+.menu-item-left{display:flex;align-items:center;gap:14px;font-weight:700;font-size:14px}
+.menu-item-left i{width:22px;text-align:center;font-size:16px;color:var(--text-muted)}
+.menu-item.active .menu-item-left i{color:var(--neon-green)}
+.menu-item-right{font-size:10px;background:rgba(255,255,255,.1);padding:3px 8px;border-radius:6px;font-weight:700}
+.admin-view{display:none;padding:20px 18px;width:100%;max-width:600px;margin:0 auto;}
+.admin-view.active{display:block}
+.section-title{font-family:'Oswald',sans-serif;font-size:20px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:10px;letter-spacing:1px;flex-wrap:wrap}
+.section-title::before{content:'';width:5px;height:20px;background:linear-gradient(to bottom,var(--neon-green),var(--neon-blue));border-radius:5px}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;width:100%}
+.stat-card{background:var(--bg-panel);border:1px solid var(--border-glass);border-radius:14px;padding:18px 15px}
+.stat-card i{font-size:24px;margin-bottom:8px;display:block}
+.stat-card h3{font-size:26px;font-family:'Oswald',sans-serif;margin-bottom:4px}
+.stat-card p{font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase}
+.stat-card.blue{border-left:3px solid var(--neon-blue)}.stat-card.blue i,.stat-card.blue h3{color:var(--neon-blue)}
+.stat-card.green{border-left:3px solid var(--neon-green)}.stat-card.green i,.stat-card.green h3{color:var(--neon-green)}
+.stat-card.gold{border-left:3px solid var(--neon-gold)}.stat-card.gold i,.stat-card.gold h3{color:var(--neon-gold)}
+.stat-card.pink{border-left:3px solid var(--neon-pink)}.stat-card.pink i,.stat-card.pink h3{color:var(--neon-pink)}
+.stat-card.red{border-left:3px solid var(--neon-red)}.stat-card.red i,.stat-card.red h3{color:var(--neon-red)}
+.stat-card.purple{border-left:3px solid var(--neon-purple)}.stat-card.purple i,.stat-card.purple h3{color:var(--neon-purple)}
+.admin-card{background:var(--bg-panel);border:1px solid var(--border-glass);border-radius:16px;padding:18px;margin-bottom:14px;width:100%}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;gap:10px}
+.card-head h4{font-size:15px;font-weight:800;margin-bottom:4px}
+.card-head p{font-size:11px;color:var(--text-muted);word-break:break-all}
+.badge{font-size:9px;padding:3px 9px;border-radius:10px;font-weight:800;display:inline-block;margin-right:4px;margin-top:4px}
+.badge.green{background:rgba(0,255,136,.15);color:var(--neon-green);border:1px solid rgba(0,255,136,.3)}
+.badge.gold{background:rgba(251,191,36,.15);color:var(--neon-gold);border:1px solid rgba(251,191,36,.3)}
+.badge.red{background:rgba(255,71,87,.15);color:var(--neon-red);border:1px solid rgba(255,71,87,.3)}
+.badge.blue{background:rgba(0,210,255,.15);color:var(--neon-blue);border:1px solid rgba(0,210,255,.3)}
+.badge.purple{background:rgba(184,61,255,.15);color:var(--neon-purple);border:1px solid rgba(184,61,255,.3)}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{padding:9px 16px;border-radius:8px;border:none;font-weight:800;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn:active{transform:scale(.95)}
+.btn-green{background:var(--neon-green);color:#000}
+.btn-red{background:var(--neon-red);color:#fff}
+.btn-blue{background:var(--neon-blue);color:#000}
+.btn-gold{background:var(--neon-gold);color:#000}
+.btn-pink{background:var(--neon-pink);color:#fff}
+.btn-purple{background:var(--neon-purple);color:#fff}
+.btn-outline{background:transparent;border:1px solid var(--border-glass);color:#fff}
+.btn-full{width:100%;justify-content:center;padding:12px}
+.form-group{margin-bottom:14px;width:100%}
+.form-group label{display:block;font-size:11px;color:var(--text-muted);margin-bottom:6px;font-weight:700;text-transform:uppercase}
+.form-group input,.form-group select,.form-group textarea{width:100%;background:#000;border:1px solid var(--border-glass);padding:12px;border-radius:8px;color:#fff;outline:none;font-size:13px;font-family:inherit}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--neon-green)}
+.form-group textarea{resize:vertical;min-height:80px}
+.search-bar{position:relative;margin-bottom:16px;width:100%}
+.search-bar i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted)}
+.search-bar input{width:100%;background:var(--bg-panel);border:1px solid var(--border-glass);padding:12px 12px 12px 40px;border-radius:10px;color:#fff;outline:none;font-size:13px}
+.empty{text-align:center;padding:50px 20px;color:var(--text-muted)}
+.empty i{font-size:40px;opacity:.3;margin-bottom:12px;display:block}
+.empty p{font-size:13px}
+.switch{position:relative;display:inline-block;width:46px;height:24px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;cursor:pointer;inset:0;background:#1e293b;border-radius:24px;transition:.3s;border:1px solid var(--border-glass)}
+.slider::before{content:'';position:absolute;height:18px;width:18px;left:2px;top:2px;background:#fff;border-radius:50%;transition:.3s}
+.switch input:checked+.slider{background:var(--neon-green)}
+.switch input:checked+.slider::before{transform:translateX(22px);background:#000}
+.setting-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--border-glass);gap:10px}
+.setting-row:last-child{border-bottom:none}
+.setting-row-info h4{font-size:13px;font-weight:700;margin-bottom:3px}
+.setting-row-info p{font-size:10px;color:var(--text-muted)}
+.toast{position:fixed;top:75px;left:50%;transform:translateX(-50%) translateY(-20px);background:var(--neon-green);color:#000;padding:12px 22px;border-radius:30px;font-weight:800;font-size:13px;z-index:10000;opacity:0;visibility:hidden;transition:.3s;display:flex;align-items:center;gap:8px;max-width:90%}
+.toast.show{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+.toast.error{background:var(--neon-red);color:#fff}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:5000;display:flex;justify-content:center;align-items:center;padding:20px;opacity:0;visibility:hidden;transition:.3s}
+.modal-overlay.open{opacity:1;visibility:visible}
+.modal{background:var(--bg-panel);border:1px solid var(--border-glass);border-radius:18px;padding:22px;width:100%;max-width:400px;max-height:85vh;overflow-y:auto;margin:auto}
+.modal h3{font-family:'Oswald';font-size:18px;margin-bottom:16px;color:var(--neon-green)}
+.mono{font-family:monospace}
+.fb-chip{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:800;padding:5px 12px;border-radius:20px;margin-left:8px}
+.fb-chip.on{background:rgba(0,255,136,.15);color:var(--neon-green);border:1px solid rgba(0,255,136,.4)}
+.fb-chip.off{background:rgba(255,71,87,.15);color:var(--neon-red);border:1px solid rgba(255,71,87,.4)}
+.qr-preview-box{background:#fff;padding:15px;border-radius:12px;text-align:center;margin-top:10px;display:inline-block}
+.qr-preview-box img{width:200px;height:200px;display:block}
+.banner-preview{width:100%;height:150px;object-fit:cover;border-radius:8px;margin-top:8px;background:#000;border:1px solid var(--border-glass);display:none}
+@keyframes pulseBan{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.15);opacity:0.8}}
+.payment-alert-box{background:linear-gradient(135deg,rgba(251,191,36,0.15),rgba(255,71,87,0.1));border:2px solid var(--neon-gold);border-radius:16px;padding:18px;margin-bottom:16px;display:none;animation:pulseBan 2s infinite}
+.payment-alert-box.show{display:block}
+.payment-alert-box h4{font-family:'Oswald';font-size:16px;color:var(--neon-gold);margin-bottom:8px}
+.payment-alert-box p{font-size:12px;color:#fff;line-height:1.5}
+.review-card{background:var(--bg-panel);border:1px solid var(--border-glass);border-radius:14px;padding:16px;margin-bottom:12px;border-left:3px solid #fbbf24}
+.review-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.review-head h4{font-size:13px;font-weight:800}
+.review-head p{font-size:10px;color:var(--text-muted)}
+.review-body{font-size:12px;color:var(--text-muted);line-height:1.5;margin-top:8px}
+.stars-display{color:#fbbf24;font-size:16px;letter-spacing:2px}
+.stars-display .off{color:rgba(255,255,255,0.2)}
+.ip-tag{font-family:monospace;font-size:10px;background:rgba(0,210,255,0.15);color:var(--neon-blue);padding:3px 8px;border-radius:6px;border:1px solid rgba(0,210,255,0.3);display:inline-block;margin-top:6px}
+.threat-tag{font-family:monospace;font-size:10px;background:rgba(255,71,87,0.15);color:var(--neon-red);padding:3px 8px;border-radius:6px;border:1px solid rgba(255,71,87,0.3);display:inline-block;margin-top:6px}
+.premium-new-card{border-color:rgba(0,210,255,.5)!important;background:linear-gradient(145deg,rgba(0,210,255,.05),var(--bg-panel))!important}
+.data-lock-badge{background:linear-gradient(90deg,#00ff88,#00d2ff);color:#000;padding:2px 8px;border-radius:6px;font-size:9px;font-weight:800;display:inline-block;margin-left:6px}
+.tool-row{background:#000;border:1px solid var(--border-glass);border-radius:10px;padding:12px;margin-bottom:10px}
+.buyer-card{background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.3);border-radius:8px;padding:10px;margin-bottom:8px}
+.buyer-pending{background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.3);border-radius:8px;padding:10px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div id="toast" class="toast"><i class="fas fa-check-circle"></i><span>Done</span></div>
+
+<!-- LOGIN -->
+<div id="adminLogin">
+  <div class="login-box">
+    <div class="logo"><i class="fas fa-user-shield"></i></div>
+    <h2>ADMIN ACCESS</h2>
+    <p>Admin Email & Password Login</p>
+    <div class="input-group"><i class="fas fa-envelope"></i><input type="email" id="adminUser" placeholder="Admin Email" autocomplete="username"></div>
+    <div class="input-group"><i class="fas fa-lock"></i><input type="password" id="adminPass" placeholder="Password" autocomplete="current-password"></div>
+    <button class="btn-login" onclick="adminLogin()"><i class="fas fa-sign-in-alt"></i> LOGIN</button>
+    <button type="button" onclick="adminForgot()" style="width:100%;background:transparent;border:1px solid var(--border-glass);color:var(--text-muted);padding:10px;border-radius:10px;font-size:12px;margin-top:10px;cursor:pointer">Password reset email bhejo</button>
+    <div id="adminLoginErr" style="display:none;margin-top:14px;padding:10px 12px;border-radius:10px;background:rgba(255,71,87,.12);border:1px solid #ff4757;color:#ffb3ba;font-size:12px;line-height:1.5;text-align:left;word-break:break-word"></div>
+    <p style="margin-top:16px;font-size:10px" id="loginHint">Firebase admin account se login karein</p>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="admin-header">
+  <div class="brand"><i class="fas fa-user-shield"></i> ADMIN <span>PANEL</span></div>
+  <div class="header-actions">
+    <div class="icon-btn" id="bellNotifBtn" title="Notifications" onclick="switchTabByName('reviews')" style="display:none">
+      <i class="fas fa-bell"></i>
+      <span class="notif-badge" id="bellNotifCount">0</span>
+    </div>
+    <div class="icon-btn" title="Open User App" onclick="window.open('index.html','_blank')"><i class="fas fa-external-link-alt"></i></div>
+    <div class="icon-btn" onclick="logoutAdmin()" style="color:var(--neon-red)"><i class="fas fa-sign-out-alt"></i></div>
+    <div class="icon-btn menu" onclick="toggleDrawer()"><i class="fas fa-bars"></i></div>
+  </div>
+</header>
+
+<!-- DRAWER MENU -->
+<div class="menu-overlay" id="menuOverlay" onclick="toggleDrawer()"></div>
+<aside class="drawer-menu" id="drawerMenu">
+  <div class="drawer-head"><h3><i class="fas fa-bars"></i> MENU</h3><button class="close-x" onclick="toggleDrawer()"><i class="fas fa-times"></i></button></div>
+  <div class="menu-item active" data-tab="dashboard" onclick="switchTabByName('dashboard')"><div class="menu-item-left"><i class="fas fa-chart-pie"></i> Dashboard</div></div>
+  <div class="menu-item" data-tab="reviews" onclick="switchTabByName('reviews')"><div class="menu-item-left"><i class="fas fa-star" style="color:#fbbf24"></i> Reviews</div><div class="menu-item-right" id="badgeReviews">0</div></div>
+  <div class="menu-item" data-tab="visitors" onclick="switchTabByName('visitors')"><div class="menu-item-left"><i class="fas fa-eye" style="color:var(--neon-blue)"></i> Visitors</div></div>
+  <div class="menu-item" data-tab="subscription" onclick="switchTabByName('subscription')"><div class="menu-item-left"><i class="fas fa-crown" style="color:var(--neon-gold)"></i> Subscriptions</div><div class="menu-item-right" style="color:var(--neon-gold)" id="badgeSubs">0</div></div>
+  <div class="menu-item" data-tab="premium" onclick="switchTabByName('premium')"><div class="menu-item-left"><i class="fas fa-star" style="color:var(--neon-purple)"></i> Premium</div></div>
+  <div class="menu-item" data-tab="tasks" onclick="switchTabByName('tasks')"><div class="menu-item-left"><i class="fas fa-tasks" style="color:var(--neon-green)"></i> Tasks</div></div>
+  <div class="menu-item" data-tab="ads" onclick="switchTabByName('ads')"><div class="menu-item-left"><i class="fas fa-bullhorn" style="color:var(--neon-gold)"></i> Ads</div></div>
+  <div class="menu-item" data-tab="tools" onclick="switchTabByName('tools')"><div class="menu-item-left"><i class="fas fa-code" style="color:var(--neon-blue)"></i> OSINT Tools</div></div>
+  <div class="menu-item" data-tab="mytools" onclick="switchTabByName('mytools')"><div class="menu-item-left"><i class="fas fa-toolbox" style="color:var(--neon-purple)"></i> My Tools Manager</div></div>
+  <div class="menu-item" data-tab="deposits" onclick="switchTabByName('deposits')"><div class="menu-item-left"><i class="fas fa-arrow-down"></i> Deposits</div><div class="menu-item-right" id="badgePendingDep">0</div></div>
+  <div class="menu-item" data-tab="sourcezone" onclick="switchTabByName('sourcezone')"><div class="menu-item-left"><i class="fas fa-file-code" style="color:var(--neon-blue)"></i> Source Codes</div><div class="menu-item-right" id="badgeSourcePending">0</div></div>
+  <div class="menu-item" data-tab="users" onclick="switchTabByName('users')"><div class="menu-item-left"><i class="fas fa-users"></i> Users</div></div>
+  <div class="menu-item" data-tab="orders" onclick="switchTabByName('orders')"><div class="menu-item-left"><i class="fas fa-shopping-bag"></i> Orders</div></div>
+  <div class="menu-item" data-tab="content" onclick="switchTabByName('content')"><div class="menu-item-left"><i class="fas fa-edit"></i> Content & Ads</div></div>
+  <div class="menu-item" data-tab="payment" onclick="switchTabByName('payment')"><div class="menu-item-left"><i class="fas fa-credit-card"></i> Payment</div></div>
+  <div class="menu-item" data-tab="messages" onclick="switchTabByName('messages')"><div class="menu-item-left"><i class="fas fa-comment-dots"></i> Messages</div></div>
+  <div class="menu-item" data-tab="security" onclick="switchTabByName('security')"><div class="menu-item-left"><i class="fas fa-shield-alt" style="color:var(--neon-red)"></i> Security</div></div>
+  <div class="menu-item" data-tab="settings" onclick="switchTabByName('settings')"><div class="menu-item-left"><i class="fas fa-cog"></i> Settings</div></div>
+</aside>
+
+<!-- DASHBOARD -->
+<main id="view-dashboard" class="admin-view active">
+  <div class="section-title">OVERVIEW <span class="fb-chip off" id="fbChip"><i class="fas fa-circle"></i> Firebase</span></div>
+  <div class="stats-grid">
+    <div class="stat-card blue"><i class="fas fa-users"></i><h3 id="statUsers">0</h3><p>Users</p></div>
+    <div class="stat-card green"><i class="fas fa-wallet"></i><h3 id="statWallet">₹0</h3><p>Wallet</p></div>
+    <div class="stat-card gold"><i class="fas fa-crown"></i><h3 id="statSubs">0</h3><p>Subs</p></div>
+    <div class="stat-card purple"><i class="fas fa-lock"></i><h3 id="statVault">0</h3><p>Vault</p></div>
+    <div class="stat-card pink"><i class="fas fa-hourglass-half"></i><h3 id="statPending">0</h3><p>Pending</p></div>
+    <div class="stat-card red"><i class="fas fa-shield-alt"></i><h3 id="statHacks">0</h3><p>Security</p></div>
+    <div class="stat-card blue"><i class="fas fa-star"></i><h3 id="statReviews">0</h3><p>Reviews</p></div>
+    <div class="stat-card green"><i class="fas fa-eye"></i><h3 id="statVisitors">0</h3><p>Visitors</p></div>
+    <div class="stat-card gold"><i class="fas fa-file-code"></i><h3 id="statSources">0</h3><p>Sources</p></div>
+    <div class="stat-card purple"><i class="fas fa-shopping-cart"></i><h3 id="statSourceSales">0</h3><p>Sales</p></div>
+  </div>
+  <div class="section-title" style="margin-top:20px">RECENT ACTIVITY</div>
+  <div id="recentActivity"></div>
+</main>
+
+<!-- REVIEWS -->
+<main id="view-reviews" class="admin-view">
+  <div class="section-title">⭐ REVIEWS</div>
+  <div class="stats-grid" style="grid-template-columns:1fr 1fr 1fr">
+    <div class="stat-card gold"><i class="fas fa-star"></i><h3 id="avgRating">0.0</h3><p>Avg</p></div>
+    <div class="stat-card blue"><i class="fas fa-comments"></i><h3 id="totalReviews">0</h3><p>Total</p></div>
+    <div class="stat-card green"><i class="fas fa-clock"></i><h3 id="newReviews">0</h3><p>New</p></div>
+  </div>
+  <div class="search-bar"><i class="fas fa-search"></i><input type="text" id="reviewSearch" placeholder="Search email / IP" oninput="renderReviews()"></div>
+  <div class="btn-row" style="margin-bottom:14px">
+    <button class="btn btn-outline" onclick="filterReviews('all')">All</button>
+    <button class="btn btn-gold" onclick="filterReviews('new')">New</button>
+    <button class="btn btn-green" onclick="filterReviews('5')">5 ★</button>
+    <button class="btn btn-red" onclick="filterReviews('1')">1 ★</button>
+  </div>
+  <div id="reviewsList"></div>
+</main>
+
+<!-- VISITORS -->
+<main id="view-visitors" class="admin-view">
+  <div class="section-title">👁️ VISITORS</div>
+  <div class="admin-card">
+    <p style="font-size:11px;color:var(--text-muted);line-height:1.6;margin-bottom:12px">IP + Referrer tracking active.</p>
+    <button class="btn btn-blue btn-full" onclick="exportVisitors()"><i class="fas fa-download"></i> EXPORT LOG</button>
+  </div>
+  <div class="search-bar"><i class="fas fa-search"></i><input type="text" id="visitorSearch" placeholder="Search IP / email" oninput="renderVisitors()"></div>
+  <div id="visitorsList"></div>
+</main>
+
+<!-- SUBSCRIPTIONS -->
+<main id="view-subscription" class="admin-view">
+  <div class="section-title">👑 SUBSCRIPTIONS</div>
+  <div class="payment-alert-box" id="paymentAlertBox">
+    <h4><i class="fas fa-bell"></i> PENDING PAYMENTS!</h4>
+    <p id="paymentAlertText">You have pending payments.</p>
+  </div>
+  <div class="admin-card">
+    <div class="setting-row"><div class="setting-row-info"><h4>Enable Subscriptions</h4></div><label class="switch"><input type="checkbox" id="subEnabled" onchange="saveSubSetting('enabled',this.checked)"><span class="slider"></span></label></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Require Email Verify</h4></div><label class="switch"><input type="checkbox" id="subVerifyReq" checked onchange="saveSubSetting('requireVerify',this.checked)"><span class="slider"></span></label></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Auto-Renewal</h4></div><label class="switch"><input type="checkbox" id="subAutoRenew" onchange="saveSubSetting('autoRenew',this.checked)"><span class="slider"></span></label></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Grace Period (days)</h4></div><input type="number" id="subGraceDays" value="0" style="width:80px;background:#000;border:1px solid var(--border-glass);padding:8px;border-radius:8px;color:#fff;text-align:center" onchange="saveSubSetting('graceDays',Number(this.value))"></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Min Price (₹)</h4></div><input type="number" id="subMinPrice" value="49" style="width:80px;background:#000;border:1px solid var(--border-glass);padding:8px;border-radius:8px;color:#fff;text-align:center" onchange="saveSubSetting('minPrice',Number(this.value))"></div>
+  </div>
+  <div class="section-title" style="margin-top:20px">PENDING PAYMENTS <span class="badge red" id="pendingPayCountBadge" style="display:none">0 NEW</span></div>
+  <div id="subPaymentsList"></div>
+  <div class="section-title" style="margin-top:20px">CREATE / EDIT PLAN</div>
+  <div class="admin-card">
+    <div class="form-group"><label>Plan ID (edit only)</label><input type="text" id="subPlanEditId" placeholder="Leave empty for new"></div>
+    <div class="form-group"><label>Plan Name *</label><input type="text" id="subPlanName" placeholder="e.g. Gold Monthly"></div>
+    <div class="form-group"><label>Description</label><input type="text" id="subPlanDesc"></div>
+    <div class="form-group"><label>Tier</label><select id="subPlanTier"><option value="silver">Silver</option><option value="gold" selected>Gold</option><option value="platinum">Platinum</option></select></div>
+    <div class="form-group"><label>Price (₹) *</label><input type="number" id="subPlanPrice" value="199" min="1"></div>
+    <div class="form-group"><label>Old Price (₹)</label><input type="number" id="subPlanOldPrice" value="499" min="0"></div>
+    <div class="form-group"><label>Duration (days) *</label><input type="number" id="subPlanDays" value="30" min="1"></div>
+    <div class="form-group"><label>Features (comma separated)</label><textarea id="subPlanFeatures" placeholder="Unlimited OSINT, No Ads"></textarea></div>
+    <div class="form-group"><label>Active</label><select id="subPlanActive"><option value="true">Yes</option><option value="false">No</option></select></div>
+    <div class="btn-row">
+      <button class="btn btn-gold btn-full" onclick="saveSubPlan()"><i class="fas fa-save"></i> SAVE PLAN</button>
+      <button class="btn btn-outline btn-full" onclick="resetSubPlanForm()"><i class="fas fa-redo"></i> CLEAR</button>
+    </div>
+  </div>
+  <div class="section-title" style="margin-top:20px">PLANS <span class="badge gold" id="subPlanCountBadge">0</span></div>
+  <div id="subPlansList"></div>
+  <div class="section-title" style="margin-top:20px">ACTIVE SUBSCRIBERS <span class="badge green" id="activeSubsBadge">0</span></div>
+  <div id="activeSubsList"></div>
+</main>
+
+<!-- PREMIUM FEATURES -->
+<main id="view-premium" class="admin-view">
+  <div class="section-title">⭐ PREMIUM FEATURES</div>
+  <p style="font-size:12px;color:var(--text-muted);margin-bottom:15px">All features toggle from here. User app auto sync.</p>
+  
+  <div class="admin-card" style="border-color:rgba(184,61,255,.4)">
+    <div class="card-head"><div><h4><i class="fas fa-lock" style="color:var(--neon-purple)"></i> AI Vault</h4></div></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Enable AI Vault</h4></div><label class="switch"><input type="checkbox" id="vaultEnabled" onchange="savePremiumSetting('vault','enabled',this.checked)"><span class="slider"></span></label></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Silver Limit</h4></div><input type="number" id="vaultSilverLimit" value="5" style="width:80px;background:#000;border:1px solid var(--border-glass);padding:8px;border-radius:8px;color:#fff;text-align:center" onchange="savePremiumSetting('vault','silverLimit',Number(this.value))"></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Gold Limit</h4></div><input type="number" id="vaultGoldLimit" value="50" style="width:80px;background:#000;border:1px solid var(--border-glass);padding:8px;border-radius:8px;color:#fff;text-align:center" onchange="savePremiumSetting('vault','goldLimit',Number(this.value))"></div>
+  </div>
+  
+  <div class="admin-card" style="border-color:rgba(255,42,117,.4)">
+    <div class="card-head"><div><h4><i class="fas fa-palette" style="color:var(--neon-pink)"></i> Themes</h4></div></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Enable Themes</h4></div><label class="switch"><input type="checkbox" id="themesEnabled" onchange="savePremiumSetting('themes','enabled',this.checked)"><span class="slider"></span></label></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Free Users Can Use</h4></div><label class="switch"><input type="checkbox" id="themesFreeUse" onchange="savePremiumSetting('themes','freeUse',this.checked)"><span class="slider"></span></label></div>
+  </div>
+  
+  <div class="admin-card" style="border-color:rgba(184,61,255,.4)">
+    <div class="card-head"><div><h4><i class="fas fa-robot" style="color:var(--neon-purple)"></i> AI Assistant</h4></div></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Enable AI Assistant</h4></div><label class="switch"><input type="checkbox" id="aiEnabled" onchange="savePremiumSetting('aiassistant','enabled',this.checked)"><span class="slider"></span></label></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Daily Query Limit</h4></div><input type="number" id="aiDailyLimit" value="20" style="width:80px;background:#000;border:1px solid var(--border-glass);padding:8px;border-radius:8px;color:#fff;text-align:center" onchange="savePremiumSetting('aiassistant','dailyLimit',Number(this.value))"></div>
+  </div>
+  
+  <div class="admin-card" style="border-color:rgba(0,210,255,.4)">
+    <div class="card-head"><div><h4><i class="fas fa-id-card" style="color:var(--neon-blue)"></i> ID Card</h4></div></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Enable ID Card</h4></div><label class="switch"><input type="checkbox" id="idcardEnabled" onchange="savePremiumSetting('idcard','enabled',this.checked)"><span class="slider"></span></label></div>
+  </div>
+  
+  <div class="admin-card" style="border-color:rgba(251,191,36,.4)">
+    <div class="card-head"><div><h4><i class="fas fa-gift" style="color:var(--neon-gold)"></i> Spin Wheel</h4></div></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Enable Spin Wheel</h4></div><label class="switch"><input type="checkbox" id="spinEnabled" onchange="savePremiumSetting('spinwheel','enabled',this.checked)"><span class="slider"></span></label></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Min Reward (₹)</h4></div><input type="number" id="spinMin" value="1" style="width:80px;background:#000;border:1px solid var(--border-glass);padding:8px;border-radius:8px;color:#fff;text-align:center" onchange="savePremiumSetting('spinwheel','minReward',Number(this.value))"></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Max Reward (₹)</h4></div><input type="number" id="spinMax" value="50" style="width:80px;background:#000;border:1px solid var(--border-glass);padding:8px;border-radius:8px;color:#fff;text-align:center" onchange="savePremiumSetting('spinwheel','maxReward',Number(this.value))"></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Daily Limit</h4></div><input type="number" id="spinDaily" value="1" style="width:80px;background:#000;border:1px solid var(--border-glass);padding:8px;border-radius:8px;color:#fff;text-align:center" onchange="savePremiumSetting('spinwheel','dailyLimit',Number(this.value))"></div>
+  </div>
+  
+  <div class="admin-card" style="border-color:rgba(0,255,136,.4)">
+    <div class="card-head"><div><h4><i class="fas fa-users" style="color:var(--neon-green)"></i> Referral</h4></div></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Enable Referral</h4></div><label class="switch"><input type="checkbox" id="refEnabled" onchange="savePremiumSetting('referral','enabled',this.checked)"><span class="slider"></span></label></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Base Reward (₹)</h4></div><input type="number" id="refBase" value="10" style="width:80px;background:#000;border:1px solid var(--border-glass);padding:8px;border-radius:8px;color:#fff;text-align:center" onchange="savePremiumSetting('referral','baseReward',Number(this.value))"></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Subscriber Multiplier</h4></div><input type="number" id="refMulti" value="2" step="0.1" style="width:80px;background:#000;border:1px solid var(--border-glass);padding:8px;border-radius:8px;color:#fff;text-align:center" onchange="savePremiumSetting('referral','subscriberMultiplier',Number(this.value))"></div>
+  </div>
+  
+  <div class="admin-card" style="border-color:rgba(255,42,117,.4)">
+    <div class="card-head"><div><h4><i class="fas fa-bell" style="color:var(--neon-pink)"></i> Custom Alerts</h4></div></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Enable Alerts</h4></div><label class="switch"><input type="checkbox" id="alertsEnabled" onchange="savePremiumSetting('customalerts','enabled',this.checked)"><span class="slider"></span></label></div>
+  </div>
+  
+  <div class="admin-card" style="border-color:rgba(0,255,136,.4)">
+    <div class="card-head"><div><h4><i class="fas fa-trophy" style="color:var(--neon-gold)"></i> Leaderboard</h4></div></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Enable Leaderboard</h4></div><label class="switch"><input type="checkbox" id="lbEnabled" onchange="savePremiumSetting('leaderboard','enabled',this.checked)"><span class="slider"></span></label></div>
+  </div>
+  
+  <div class="admin-card" style="border-color:rgba(0,210,255,.4)">
+    <div class="card-head"><div><h4><i class="fas fa-link" style="color:var(--neon-green)"></i> URL Shortener</h4></div></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Enable Shortener</h4></div><label class="switch"><input type="checkbox" id="urlShortEnabled" onchange="savePremiumSetting('urlshortener','enabled',this.checked)"><span class="slider"></span></label></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Daily Limit</h4></div><input type="number" id="urlShortLimit" value="50" style="width:80px;background:#000;border:1px solid var(--border-glass);padding:8px;border-radius:8px;color:#fff;text-align:center" onchange="savePremiumSetting('urlshortener','dailyLimit',Number(this.value))"></div>
+  </div>
+  
+  <div class="admin-card premium-new-card">
+    <div class="card-head"><div><h4><i class="fab fa-telegram" style="color:#29a9eb"></i> Premium Community</h4><p>Only approved PRO subscribers can see this invite</p></div></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Enable Community Popup</h4></div><label class="switch"><input type="checkbox" id="communityEnabled" onchange="savePremiumSetting('community','enabled',this.checked)"><span class="slider"></span></label></div>
+    <div class="form-group"><label>Community Name</label><input id="communityName" placeholder="DRETAIN C Premium Community" onchange="savePremiumSetting('community','name',this.value.trim())"></div>
+    <div class="form-group"><label>Telegram / WhatsApp Invite URL</label><input id="communityUrl" type="url" placeholder="https://t.me/yourpremiumgroup" onchange="savePremiumSetting('community','url',this.value.trim())"></div>
+    <p style="font-size:11px;color:var(--text-muted)">Paste your private group invite link here. The popup is shown only to approved active PRO users.</p>
+  </div>
+
+  <div class="admin-card" style="border-color:rgba(0,210,255,.4)">
+    <div class="card-head"><div><h4><i class="fas fa-image" style="color:var(--neon-blue)"></i> Screenshot Beautifier</h4></div></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Enable Beautifier</h4></div><label class="switch"><input type="checkbox" id="screenshotEnabled" onchange="savePremiumSetting('screenshotbeautifier','enabled',this.checked)"><span class="slider"></span></label></div>
+  </div>
+  
+  <div class="admin-card" style="border-color:rgba(255,42,117,.4)">
+    <div class="card-head"><div><h4><i class="fas fa-user-secret" style="color:var(--neon-pink)"></i> Anonymous Messages</h4></div></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Enable Anonymous</h4></div><label class="switch"><input type="checkbox" id="anonmsgEnabled" onchange="savePremiumSetting('anonymousmsg','enabled',this.checked)"><span class="slider"></span></label></div>
+  </div>
+  
+  <div class="admin-card" style="border-color:rgba(251,191,36,.4)">
+    <div class="card-head"><div><h4><i class="fas fa-key" style="color:var(--neon-gold)"></i> Password Generator</h4></div></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Enable Password Gen</h4></div><label class="switch"><input type="checkbox" id="pwgenEnabled" onchange="savePremiumSetting('passwordgen','enabled',this.checked)"><span class="slider"></span></label></div>
+  </div>
+  
+  <div class="admin-card" style="border-color:rgba(184,61,255,.4)">
+    <div class="card-head"><div><h4><i class="fas fa-clipboard" style="color:var(--neon-purple)"></i> Cloud Clipboard</h4></div></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Enable Cloud Clipboard</h4></div><label class="switch"><input type="checkbox" id="cloudclipEnabled" onchange="savePremiumSetting('cloudclipboard','enabled',this.checked)"><span class="slider"></span></label></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Silver Limit</h4></div><input type="number" id="cloudclipSilver" value="10" style="width:80px;background:#000;border:1px solid var(--border-glass);padding:8px;border-radius:8px;color:#fff;text-align:center" onchange="savePremiumSetting('cloudclipboard','silverLimit',Number(this.value))"></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Gold Limit</h4></div><input type="number" id="cloudclipGold" value="100" style="width:80px;background:#000;border:1px solid var(--border-glass);padding:8px;border-radius:8px;color:#fff;text-align:center" onchange="savePremiumSetting('cloudclipboard','goldLimit',Number(this.value))"></div>
+  </div>
+  
+  <div class="admin-card" style="border-color:rgba(251,191,36,.6)">
+    <div class="card-head"><div><h4><i class="fas fa-star" style="color:#fbbf24"></i> Star Rating System</h4><p>Public reviews + admin notify</p></div></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Enable Rating</h4></div><label class="switch"><input type="checkbox" id="ratingEnabled" checked onchange="savePremiumSetting('rating','enabled',this.checked)"><span class="slider"></span></label></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Show Publicly</h4></div><label class="switch"><input type="checkbox" id="ratingPublic" checked onchange="savePremiumSetting('rating','public',this.checked)"><span class="slider"></span></label></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Allow Multiple</h4></div><label class="switch"><input type="checkbox" id="ratingMultiple" onchange="savePremiumSetting('rating','multiple',this.checked)"><span class="slider"></span></label></div>
+  </div>
+  
+  <div class="admin-card premium-new-card">
+    <div class="card-head"><div><h4><i class="fas fa-ticket-alt" style="color:var(--neon-gold)"></i> Scratch Card <span class="data-lock-badge">NEW</span></h4></div></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Enable Scratch Card</h4></div><label class="switch"><input type="checkbox" id="scratchEnabled" checked onchange="savePremiumSetting('scratchcard','enabled',this.checked)"><span class="slider"></span></label></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Min Reward (₹)</h4></div><input type="number" id="scratchMin" value="1" style="width:80px;background:#000;border:1px solid var(--border-glass);padding:8px;border-radius:8px;color:#fff;text-align:center" onchange="savePremiumSetting('scratchcard','minReward',Number(this.value))"></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Max Reward (₹)</h4></div><input type="number" id="scratchMax" value="100" style="width:80px;background:#000;border:1px solid var(--border-glass);padding:8px;border-radius:8px;color:#fff;text-align:center" onchange="savePremiumSetting('scratchcard','maxReward',Number(this.value))"></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Daily Limit</h4></div><input type="number" id="scratchDaily" value="1" style="width:80px;background:#000;border:1px solid var(--border-glass);padding:8px;border-radius:8px;color:#fff;text-align:center" onchange="savePremiumSetting('scratchcard','dailyLimit',Number(this.value))"></div>
+  </div>
+  
+  <div class="admin-card premium-new-card">
+    <div class="card-head"><div><h4><i class="fas fa-fire" style="color:var(--neon-green)"></i> Daily Streak <span class="data-lock-badge">NEW</span></h4></div></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Enable Streak</h4></div><label class="switch"><input type="checkbox" id="streakEnabled" checked onchange="savePremiumSetting('streak','enabled',this.checked)"><span class="slider"></span></label></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Day 7 Bonus (₹)</h4></div><input type="number" id="streakBonus" value="50" style="width:80px;background:#000;border:1px solid var(--border-glass);padding:8px;border-radius:8px;color:#fff;text-align:center" onchange="savePremiumSetting('streak','day7Bonus',Number(this.value))"></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Daily Reward (₹)</h4></div><input type="number" id="streakDaily" value="5" style="width:80px;background:#000;border:1px solid var(--border-glass);padding:8px;border-radius:8px;color:#fff;text-align:center" onchange="savePremiumSetting('streak','dailyReward',Number(this.value))"></div>
+  </div>
+  
+  <div class="admin-card premium-new-card">
+    <div class="card-head"><div><h4><i class="fas fa-box-open" style="color:var(--neon-purple)"></i> Mystery Box <span class="data-lock-badge">NEW</span></h4></div></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Enable Mystery Box</h4></div><label class="switch"><input type="checkbox" id="mysteryEnabled" checked onchange="savePremiumSetting('mysterybox','enabled',this.checked)"><span class="slider"></span></label></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Min Prize (₹)</h4></div><input type="number" id="mysteryMin" value="5" style="width:80px;background:#000;border:1px solid var(--border-glass);padding:8px;border-radius:8px;color:#fff;text-align:center" onchange="savePremiumSetting('mysterybox','minPrize',Number(this.value))"></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Max Prize (₹)</h4></div><input type="number" id="mysteryMax" value="500" style="width:80px;background:#000;border:1px solid var(--border-glass);padding:8px;border-radius:8px;color:#fff;text-align:center" onchange="savePremiumSetting('mysterybox','maxPrize',Number(this.value))"></div>
+    <div class="section-title" style="margin-top:16px">MYSTERY BOX CLAIM HISTORY</div>
+    <div id="mysteryClaimsList"><div class="empty"><p>No claims yet</p></div></div>
+  </div>
+  
+  <div class="admin-card premium-new-card">
+    <div class="card-head"><div><h4><i class="fas fa-graduation-cap" style="color:var(--neon-blue)"></i> Cyber Academy <span class="data-lock-badge">NEW</span></h4></div></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Enable Academy</h4></div><label class="switch"><input type="checkbox" id="academyEnabled" onchange="savePremiumSetting('cyberacademy','enabled',this.checked)"><span class="slider"></span></label></div>
+    <div class="form-group"><label>Lesson Title</label><input type="text" id="lessonTitle" placeholder="e.g. OSINT Basics"></div>
+    <div class="form-group"><label>Content</label><textarea id="lessonContent"></textarea></div>
+    <div class="form-group"><label>Video URL (optional)</label><input type="text" id="lessonVideo"></div>
+    <button class="btn btn-blue btn-full" onclick="addLesson()"><i class="fas fa-plus"></i> ADD LESSON</button>
+    <div id="lessonsList" style="margin-top:15px"></div>
+  </div>
+</main>
+
+<!-- SOURCE ZONE -->
+<main id="view-sourcezone" class="admin-view">
+  <div class="section-title">📁 SOURCE CODES</div>
+  
+  <div class="payment-alert-box" id="sourcePendingAlert" style="border-color:var(--neon-blue)">
+    <h4 style="color:var(--neon-blue)"><i class="fas fa-shopping-cart"></i> PENDING SOURCE PAYMENTS</h4>
+    <p id="sourcePendingText">No pending payments</p>
+  </div>
+  
+  <div class="admin-card" style="border-color:var(--neon-blue)">
+    <div class="card-head"><div><h4><i class="fas fa-plus-circle" style="color:var(--neon-blue)"></i> Add New Source</h4><p>File payment ke baad auto unlock hogi</p></div></div>
+    <div class="form-group"><label>Title *</label><input type="text" id="srcTitle" placeholder="e.g. H4X OSINT Toolkit"></div>
+    <div class="form-group"><label>Description</label><textarea id="srcDesc" placeholder="What's inside..."></textarea></div>
+    <div class="form-group"><label>Features (comma separated)</label><input type="text" id="srcFeatures" placeholder="Mobile Info, Aadhaar, Instagram..."></div>
+    <div class="form-group"><label>Preview Image URL</label><input type="text" id="srcImage" placeholder="https://..."></div>
+    <div class="form-group"><label>📸 Screenshots (user ko detail page me slider me dikhenge)</label>
+      <div id="srcShotsPreview" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px"></div>
+      <input type="file" id="srcShotFiles" accept="image/*" multiple style="display:none" onchange="addSrcShotsFromGallery(this)">
+      <button type="button" class="btn btn-blue btn-full" style="margin-bottom:8px" onclick="document.getElementById('srcShotFiles').click()"><i class="fas fa-images"></i> GALLERY SE ADD KARO</button>
+      <div style="display:flex;gap:6px"><input type="text" id="srcShotLink" placeholder="Ya image link paste karo (https://...)" style="flex:1"><button type="button" class="btn btn-green" style="width:auto;padding:0 14px" onclick="addSrcShotLink()"><i class="fas fa-plus"></i></button></div>
+      <p style="font-size:10px;color:var(--text-muted);margin-top:6px">Gallery images auto compress hoti hain. Zyada images ho to link use karo (database halka rahega).</p>
+    </div>
+    <div class="form-group"><label>Telegram Details Link (optional)</label><input type="url" id="srcDetailsUrl" placeholder="https://t.me/yourchannel or https://t.me/yourbot"></div>
+    <div class="form-group"><label>Price (₹) - 0 for FREE</label><input type="number" id="srcPrice" value="49" min="0"></div>
+    
+    <div style="background:rgba(255,71,87,0.08);border:1px solid rgba(255,71,87,0.3);border-radius:10px;padding:12px;margin-bottom:14px">
+      <h4 style="color:var(--neon-red);font-size:12px;margin-bottom:8px"><i class="fas fa-lock"></i> LOCKED CONTENT (Payment ke baad)</h4>
+      <div class="form-group"><label>File Download URL *</label><input type="text" id="srcFileUrl" placeholder="https://drive.google.com/... OR mediafire"></div>
+      <div class="form-group"><label>ZIP Password *</label><input type="text" id="srcZipPassword" placeholder="e.g. H4XDEEP2026" style="font-family:monospace"></div>
+      <div class="form-group"><label>Extra Notes</label><textarea id="srcNotes" placeholder="e.g. Termux install karo pehle..." style="min-height:60px"></textarea></div>
+    </div>
+    
+    <div class="form-group"><label>Subscribers Only?</label><select id="srcSubsOnly"><option value="false">No (Everyone)</option><option value="true">Yes (PRO)</option></select></div>
+    <button class="btn btn-blue btn-full" onclick="addSourceCode()"><i class="fas fa-plus"></i> ADD SOURCE CODE</button>
+  </div>
+  
+  <div class="section-title" style="margin-top:20px">ALL SOURCES <span class="badge blue" id="srcCountBadge">0</span></div>
+  <div id="sourceCodeList"></div>
+</main>
+
+
+<!-- ADMIN MANAGED PYTHON / TERMUX TOOLS -->
+<main id="view-mytools" class="admin-view">
+  <div class="section-title">🧰 MY TOOLS MANAGER</div>
+  <div class="admin-card" style="border-color:var(--neon-purple)">
+    <div class="card-head"><div><h4><i class="fab fa-python" style="color:var(--neon-blue)"></i> Add User Tool</h4><p>Yahan se Python Code aur Termux DEEP Own Tool dono categories manage karein. User ko purchase ke baad hi code milega.</p></div></div>
+    <div class="form-group"><label>Category *</label><select id="admToolType"><option value="python">Python Code</option><option value="termux">Termux DEEP Own Tool</option></select></div>
+    <div class="form-group"><label>Tool Name *</label><input id="admToolName" placeholder="Tool title"></div>
+    <div class="form-group"><label>Description</label><textarea id="admToolDesc" placeholder="Tool details"></textarea></div>
+    <div class="form-group"><label>Tool Banner / Preview Image URL (optional)</label><input id="admToolImage" placeholder="https://...image.jpg"></div>
+    <div class="form-group"><label>Features (comma separated)</label><input id="admToolFeatures" placeholder="Fast, Multi panel, Auto OTP..."></div>
+    <div class="form-group"><label>📸 Screenshots (user ko detail page me slider me dikhenge)</label>
+      <div id="admToolShotsPreview" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px"></div>
+      <input type="file" id="admToolShotFiles" accept="image/*" multiple style="display:none" onchange="addToolShotsFromGallery(this)">
+      <button type="button" class="btn btn-blue btn-full" style="margin-bottom:8px" onclick="document.getElementById('admToolShotFiles').click()"><i class="fas fa-images"></i> GALLERY SE ADD KARO</button>
+      <div style="display:flex;gap:6px"><input type="text" id="admToolShotLink" placeholder="Ya image link paste karo (https://...)" style="flex:1"><button type="button" class="btn btn-green" style="width:auto;padding:0 14px" onclick="addToolShotLink()"><i class="fas fa-plus"></i></button></div>
+    </div>
+    <div class="form-group"><label>Price (₹) — 0 = Free</label><input type="number" id="admToolPrice" min="0" step="1" value="49"></div><p style="font-size:11px;color:var(--neon-blue);margin:-6px 0 12px">Python Code limit: maximum 50 active/listed entries. Existing tools are preserved; editing an existing tool does not use an extra slot.</p>
+    <input type="hidden" id="admToolEditId" value="">
+    <div class="form-group"><label>Python / Termux Code (purchase ke baad visible)</label><textarea id="admToolCode" rows="9" placeholder="Paste the code/script here" style="font-family:monospace;min-height:170px"></textarea></div>
+    <div class="form-group"><label>ZIP / Tool Password (purchase ke baad visible)</label><input id="admToolPassword" type="text" placeholder="Optional password"></div>
+    <div class="form-group"><label>Optional Download URL</label><input id="admToolUrl" placeholder="https://... (optional)"></div>
+    <button class="btn btn-purple btn-full" id="admToolSubmitBtn" onclick="adminAddMyTool()"><i class="fas fa-plus"></i> ADD TOOL TO USER PANEL</button>
+    <button class="btn btn-secondary btn-full" id="admToolCancelBtn" style="display:none;margin-top:8px" onclick="adminCancelToolEdit()">CANCEL EDIT</button>
+  </div>
+  <div class="section-title" style="margin-top:20px">ALL USER TOOLS</div><div id="adminMyToolsList"></div>
+</main>
+
+<!-- TASKS -->
+<main id="view-tasks" class="admin-view">
+  <div class="section-title">💰 EARN TASKS</div>
+  <div class="admin-card" style="border-color:rgba(0,255,136,.4)">
+    <div class="form-group"><label>Task ID (auto for new)</label><input type="text" id="taskEditId" placeholder="Leave empty for new"></div>
+    <div class="form-group"><label>Task Title *</label><input type="text" id="taskTitle"></div>
+    <div class="form-group"><label>Description</label><textarea id="taskDesc"></textarea></div>
+    <div class="form-group"><label>Task Type</label><select id="taskType"><option value="link">Visit Link</option><option value="timer">Timer Task</option><option value="youtube">YouTube Subscribe</option><option value="telegram">Telegram Join</option></select></div>
+    <div class="form-group"><label>Reward (₹) *</label><input type="number" id="taskReward" value="5" min="0.5" step="0.5"></div>
+    <div class="form-group"><label>Task URL *</label><input type="text" id="taskUrl" placeholder="https://..."></div>
+    <div class="form-group"><label>Timer (sec)</label><input type="number" id="taskTimer" value="15"></div>
+    <div class="form-group"><label>Daily Limit</label><input type="number" id="taskLimit" value="1"></div>
+    <div class="form-group"><label>Icon (FontAwesome)</label><input type="text" id="taskIcon" value="fa-tasks"></div>
+    <div class="form-group"><label>Subscribers Only?</label><select id="taskSubsOnly"><option value="false">No</option><option value="true">Yes</option></select></div>
+    <div class="btn-row">
+      <button class="btn btn-green btn-full" onclick="saveTask()"><i class="fas fa-save"></i> SAVE TASK</button>
+      <button class="btn btn-outline btn-full" onclick="resetTaskForm()"><i class="fas fa-redo"></i> CLEAR</button>
+    </div>
+  </div>
+  <div class="section-title" style="margin-top:20px">ACTIVE TASKS <span class="badge green" id="taskCountBadge">0</span></div>
+  <div id="tasksList"></div>
+</main>
+
+<!-- ADS -->
+<main id="view-ads" class="admin-view">
+  <div class="section-title">📢 ADS MANAGER</div>
+  <div class="admin-card">
+    <div class="setting-row"><div class="setting-row-info"><h4>Enable Ads</h4></div><label class="switch"><input type="checkbox" id="adsEnabled" onchange="toggleAdsSystem(this.checked)"><span class="slider"></span></label></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Ad Duration (sec)</h4></div><input type="number" id="adsDuration" value="15" style="width:80px;background:#000;border:1px solid var(--border-glass);padding:8px;border-radius:8px;color:#fff;text-align:center" onchange="saveAdsDuration(this.value)"></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Ads Rotation</h4></div><label class="switch"><input type="checkbox" id="adsRotate" checked onchange="toggleAdsRotate(this.checked)"><span class="slider"></span></label></div>
+  </div>
+  <div class="section-title" style="margin-top:20px">ADD / EDIT AD</div>
+  <div class="admin-card" style="border-color:var(--neon-gold)">
+    <div class="form-group"><label>Ad Slot (1-5)</label><select id="adSlot" onchange="loadAdForEdit()"><option value="1">Slot 1</option><option value="2">Slot 2</option><option value="3">Slot 3</option><option value="4">Slot 4</option><option value="5">Slot 5</option></select></div>
+    <div class="form-group"><label>Ad Title</label><input type="text" id="adTitle"></div>
+    <div class="form-group"><label>Ad Type</label><select id="adType"><option value="image">Image</option><option value="video">Video</option><option value="youtube">YouTube</option><option value="html">HTML</option></select></div>
+    <div class="form-group"><label>Media URL / HTML *</label><textarea id="adMedia"></textarea></div>
+    <div class="form-group"><label>VISIT Button Link (User clicks VISIT)</label><input type="text" id="adClickUrl" placeholder="https://example.com"></div>
+    <div class="form-group"><label>Reward (₹)</label><input type="number" id="adReward" value="1" step="0.1"></div>
+    <div class="form-group"><label>Active</label><select id="adActive"><option value="true">Yes</option><option value="false">No</option></select></div>
+    <div class="btn-row">
+      <button class="btn btn-gold btn-full" onclick="saveAd()"><i class="fas fa-save"></i> SAVE AD</button>
+      <button class="btn btn-red btn-full" onclick="deleteAd()"><i class="fas fa-trash"></i> DELETE</button>
+    </div>
+  </div>
+  <div class="section-title" style="margin-top:20px">ACTIVE ADS</div>
+  <div id="adsList"></div>
+</main>
+
+<!-- TOOLS -->
+<main id="view-tools" class="admin-view">
+  <div class="section-title">🔧 OSINT TOOLS</div>
+  <p style="font-size:11px;color:var(--text-muted);margin-bottom:15px">URL set karo — User App auto show. Must start with <b style="color:var(--neon-green)">https://</b></p>
+  <div class="admin-card">
+    <div id="toolsList"></div>
+    <button class="btn btn-green btn-full" style="margin-top:10px" onclick="saveTools()"><i class="fas fa-save"></i> SAVE ALL TOOLS</button>
+  </div>
+</main>
+
+<!-- DEPOSITS -->
+<main id="view-deposits" class="admin-view">
+  <div class="section-title">💰 DEPOSITS</div>
+  <div class="search-bar"><i class="fas fa-search"></i><input type="text" id="depositSearch" placeholder="Search email / UTR" oninput="renderDeposits()"></div>
+  <div class="btn-row" style="margin-bottom:14px">
+    <button class="btn btn-outline" onclick="filterDeposits('all')">All</button>
+    <button class="btn btn-gold" onclick="filterDeposits('pending')">Pending</button>
+    <button class="btn btn-green" onclick="filterDeposits('approved')">Approved</button>
+    <button class="btn btn-red" onclick="filterDeposits('rejected')">Rejected</button>
+  </div>
+  <div id="depositsList"></div>
+</main>
+
+<!-- USERS -->
+<main id="view-users" class="admin-view">
+  <div class="section-title">👥 USERS</div>
+  <div class="admin-card" style="border-color:var(--neon-blue)">
+    <h4 style="color:var(--neon-blue);margin-bottom:10px"><i class="fas fa-user-check"></i> CREATOR VERIFICATION SUBMISSIONS</h4>
+    <p style="font-size:11px;color:var(--text-muted);margin-bottom:12px">Creator details submitted by users. Phone number is optional; show only information users chose to provide.</p>
+    <div id="creatorVerificationList"></div>
+  </div>
+  <div class="search-bar"><i class="fas fa-search"></i><input type="text" id="userSearch" placeholder="Search name / email" oninput="renderUsers()"></div>
+  <div id="usersList"></div>
+</main>
+
+<!-- ORDERS -->
+<main id="view-orders" class="admin-view">
+  <div class="section-title">🛍️ ORDERS</div>
+  <div class="search-bar"><i class="fas fa-search"></i><input type="text" id="orderSearch" placeholder="Search code / email" oninput="renderOrders()"></div>
+  <button class="btn btn-blue btn-full" style="margin-bottom:16px" onclick="openCreateOrder()"><i class="fas fa-plus"></i> CREATE ORDER</button>
+  <div id="ordersList"></div>
+</main>
+
+<!-- CONTENT -->
+<main id="view-content" class="admin-view">
+  <div class="section-title">✏️ CONTENT & BRANDING</div>
+  <div class="admin-card">
+    <div class="form-group"><label>Brand Name</label><input type="text" id="cfgBrand"></div>
+    <div class="form-group"><label>YouTube Channel</label><input type="text" id="cfgYoutube"></div>
+    <div class="form-group"><label>Copyright</label><input type="text" id="cfgCopyright"></div>
+    <div class="form-group"><label>Login Logo URL</label><input type="text" id="cfgLoginLogo"></div>
+    <button class="btn btn-green btn-full" onclick="saveContent()"><i class="fas fa-save"></i> SAVE</button>
+  </div>
+  <div class="admin-card">
+    <h4 style="color:var(--neon-blue);margin-bottom:15px"><i class="fas fa-bullhorn"></i> NOTICE & BANNER</h4>
+    <div class="form-group"><label>Notice Text</label><input type="text" id="cfgNoticeText"></div>
+    <div class="form-group"><label>Notice Link</label><input type="text" id="cfgNoticeLink"></div>
+    <div class="form-group"><label>Banner Image URL</label><input type="text" id="cfgBannerImg" oninput="previewBannerImage()"></div>
+    <div class="form-group"><label>Banner Click Link</label><input type="text" id="cfgBannerLink"></div>
+    <img id="bannerPreviewImg" class="banner-preview" alt="Preview">
+    <button class="btn btn-blue btn-full" onclick="saveTopAdConfig()"><i class="fas fa-save"></i> SAVE</button>
+  </div>
+  <div class="admin-card">
+    <h4 style="color:var(--neon-green);margin-bottom:15px"><i class="fas fa-robot"></i> LIVE BOT</h4>
+    <div class="form-group"><label>Telegram Bot Link</label><input type="text" id="cfgLiveBotLink"></div>
+    <div class="form-group"><label>Enabled</label><select id="cfgLiveBotEnabled"><option value="true">Yes</option><option value="false">No</option></select></div>
+    <button class="btn btn-green btn-full" onclick="saveLiveBot()"><i class="fas fa-save"></i> SAVE</button>
+  </div>
+  <div class="admin-card">
+    <h4 style="color:var(--neon-blue);margin-bottom:15px"><i class="fas fa-link"></i> SOCIAL LINKS</h4>
+    <div class="form-group"><label>Facebook</label><input type="text" id="cfgLinkFb"></div>
+    <div class="form-group"><label>Instagram</label><input type="text" id="cfgLinkIg"></div>
+    <div class="form-group"><label>YouTube</label><input type="text" id="cfgLinkYt"></div>
+    <div class="form-group"><label>Telegram</label><input type="text" id="cfgTelegram"></div>
+    <div class="form-group"><label>WhatsApp</label><input type="text" id="cfgLinkWa"></div>
+    <div class="form-group"><label>Email</label><input type="text" id="cfgLinkMail"></div>
+    <button class="btn btn-blue btn-full" onclick="saveSocial()"><i class="fas fa-save"></i> SAVE</button>
+  </div>
+  <div class="section-title" style="margin-top:20px">MOD APK</div>
+  <div class="admin-card"><h4 style="color:var(--neon-red);margin-bottom:15px">MOD 1</h4>
+    <div class="form-group"><label>Name</label><input type="text" id="cfgMod1Title"></div>
+    <div class="form-group"><label>Icon URL</label><input type="text" id="cfgMod1Icon"></div>
+    <div class="form-group"><label>Download URL</label><input type="text" id="cfgMod1Url"></div>
+  </div>
+  <div class="admin-card"><h4 style="color:var(--neon-blue);margin-bottom:15px">MOD 2</h4>
+    <div class="form-group"><label>Name</label><input type="text" id="cfgMod2Title"></div>
+    <div class="form-group"><label>Icon URL</label><input type="text" id="cfgMod2Icon"></div>
+    <div class="form-group"><label>Download URL</label><input type="text" id="cfgMod2Url"></div>
+  </div>
+  <div class="admin-card"><h4 style="color:var(--neon-gold);margin-bottom:15px">MOD 3</h4>
+    <div class="form-group"><label>Name</label><input type="text" id="cfgMod3Title"></div>
+    <div class="form-group"><label>Icon URL</label><input type="text" id="cfgMod3Icon"></div>
+    <div class="form-group"><label>Download URL</label><input type="text" id="cfgMod3Url"></div>
+  </div>
+  <div class="admin-card"><h4 style="color:var(--neon-purple);margin-bottom:15px">MOD 4</h4>
+    <div class="form-group"><label>Name</label><input type="text" id="cfgMod4Title"></div>
+    <div class="form-group"><label>Icon URL</label><input type="text" id="cfgMod4Icon"></div>
+    <div class="form-group"><label>Download URL</label><input type="text" id="cfgMod4Url"></div>
+  </div>
+  <div class="admin-card"><h4 style="color:var(--neon-green);margin-bottom:15px">MOD 5</h4>
+    <div class="form-group"><label>Name</label><input type="text" id="cfgMod5Title"></div>
+    <div class="form-group"><label>Icon URL</label><input type="text" id="cfgMod5Icon"></div>
+    <div class="form-group"><label>Download URL</label><input type="text" id="cfgMod5Url"></div>
+  </div>
+  <button class="btn btn-green btn-full" onclick="saveMods()"><i class="fas fa-save"></i> SAVE ALL MODS</button>
+</main>
+
+<!-- PAYMENT -->
+<main id="view-payment" class="admin-view">
+  <div class="section-title">💳 PAYMENT & CURRENCY</div>
+  <div class="admin-card" style="border:1px solid rgba(0,210,255,.35)">
+    <h4 style="color:var(--neon-blue);margin-bottom:8px"><i class="fas fa-wallet"></i> ONE WALLET • TWO DEPOSIT CURRENCIES</h4>
+    <p style="font-size:12px;color:var(--text-muted);line-height:1.6">Users can deposit in INR or USD. Both are credited to the existing INR wallet after admin approval. USD deposits are converted using the saved USD → INR rate. Existing products and prices are not changed.</p>
+  </div>
+  <div class="admin-card" style="border:1px solid rgba(0,255,136,.35)">
+    <h3 style="color:var(--neon-green);margin-bottom:14px"><i class="fas fa-indian-rupee-sign"></i> INDIA PAYMENTS (INR)</h3>
+    <div class="form-group"><label>Enable Indian deposits</label><select id="payIndiaEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div>
+    <div class="form-group"><label>UPI ID (Google Pay / PhonePe / Paytm)</label><input type="text" id="payIndiaUpi" placeholder="yourname@upi"></div>
+    <div class="form-group"><label>Account / Payee name</label><input type="text" id="payIndiaName" placeholder="Your payment name"></div>
+    <div class="form-group"><label>Google Pay UPI ID / number (optional)</label><input type="text" id="payGpayNumber" placeholder="10-digit number"></div>
+    <div class="form-group"><label>PhonePe UPI ID / number (optional)</label><input type="text" id="payPhonepeNumber" placeholder="10-digit number"></div>
+    <div class="form-group"><label>Paytm UPI ID / number (optional)</label><input type="text" id="payPaytmNumber" placeholder="10-digit number"></div>
+    <div class="form-group"><label>Custom UPI QR image URL (optional)</label><input type="url" id="payIndiaQr" placeholder="https://.../upi-qr.png"></div>
+    <div class="form-group"><label>Minimum INR deposit (₹)</label><input type="number" min="1" id="payIndiaMin" value="50"></div>
+    <div class="form-group"><label>Payment countdown (minutes)</label><input type="number" min="1" max="60" id="payTimer" value="10"></div>
+    <div class="qr-preview-box" style="display:block"><img id="payIndiaQrPreview" src="" alt="UPI QR preview" style="max-width:180px"></div>
+  </div>
+  <div class="admin-card" style="border:1px solid rgba(184,61,255,.4)">
+    <h3 style="color:#c084fc;margin-bottom:14px"><i class="fas fa-globe"></i> INTERNATIONAL PAYMENTS (USD)</h3>
+    <div class="form-group"><label>Enable USD deposits</label><select id="payUsdEnabled"><option value="false">Disabled</option><option value="true">Enabled</option></select></div>
+    <div class="form-group"><label>Payment provider name</label><input type="text" id="payUsdProvider" placeholder="PayPal / Stripe / other provider"></div>
+    <div class="form-group"><label>International checkout / payment URL</label><input type="url" id="payUsdLink" placeholder="https://... (optional {amount} placeholder)"></div>
+    <div class="form-group"><label>1 USD = INR (conversion rate)</label><div style="display:flex;gap:8px"><input type="number" min="0" step="0.01" id="payUsdRate" placeholder="Enter exchange rate" style="flex:1"><button class="btn btn-outline" type="button" onclick="fetchUsdRate()">Get live rate</button></div></div>
+    <div class="form-group"><label>Minimum USD deposit ($)</label><input type="number" min="0.01" step="0.01" id="payUsdMin" value="1"></div>
+    <p style="font-size:11px;color:var(--text-muted);line-height:1.5">The saved rate is used to calculate INR wallet credit. Live checkout is not activated by adding a URL alone; the payment provider must support your account and verify payments securely. Manual USD requests remain pending until you approve them.</p>
+    <div id="usdRateStatus" style="font-size:11px;color:var(--neon-blue);margin-top:8px"></div>
+  </div>
+  <div class="admin-card" style="margin-top:14px">
+    <h3 style="margin-bottom:12px"><i class="fas fa-sliders-h"></i> EXISTING PAYMENT MODE & GATEWAY</h3>
+    <div style="display:flex;gap:8px;margin-bottom:15px;flex-wrap:wrap">
+      <button class="btn btn-outline" onclick="selectPaymentMode('manual')" data-mode="manual">Manual</button>
+      <button class="btn btn-outline" onclick="selectPaymentMode('auto_upi')" data-mode="auto_upi">Auto UPI</button>
+      <button class="btn btn-outline" onclick="selectPaymentMode('auto_razorpay')" data-mode="auto_razorpay">Razorpay</button>
+      <button class="btn btn-outline" onclick="selectPaymentMode('both')" data-mode="both">Both</button>
+    </div>
+    <p style="font-size:11px;color:var(--text-muted)" id="modeDesc"></p>
+    <div class="admin-card" id="razorpayCard" style="display:none;margin-top:12px">
+      <div class="form-group"><label>Razorpay Key ID</label><input type="text" id="cfgRzpKeyId"></div>
+      <div class="form-group"><label>Razorpay Key Secret</label><input type="password" id="cfgRzpKeySecret" autocomplete="new-password"></div>
+      <button class="btn btn-blue btn-full" onclick="saveRazorpay()"><i class="fas fa-save"></i> SAVE GATEWAY SETTINGS</button>
+      <p style="font-size:11px;color:var(--text-muted);margin-top:8px">Gateway keys remain in the existing configuration. A real server-side payment verification integration is still required for secure automatic payments.</p>
+    </div>
+  </div>
+  <button class="btn btn-green btn-full" style="margin-top:8px" onclick="saveUnifiedPaymentSettings()"><i class="fas fa-save"></i> SAVE PAYMENT SETTINGS</button>
+</main>
+
+<!-- MESSAGES -->
+<main id="view-messages" class="admin-view">
+  <div class="section-title">💬 MESSAGES</div>
+  <div class="admin-card">
+    <div class="form-group"><label>Target</label><select id="msgTarget" onchange="toggleMsgTarget()"><option value="all">All Users</option><option value="one">Specific Email</option><option value="subs">Only Subscribers</option></select></div>
+    <div class="form-group" id="msgEmailGroup" style="display:none"><label>Email</label><input type="text" id="msgEmail"></div>
+    <div class="form-group"><label>Title</label><input type="text" id="msgTitle"></div>
+    <div class="form-group"><label>Body</label><textarea id="msgBody"></textarea></div>
+    <button class="btn btn-blue btn-full" onclick="sendMessage()"><i class="fas fa-paper-plane"></i> SEND</button>
+  </div>
+  <div id="sentMessagesList"></div>
+</main>
+
+<!-- SECURITY -->
+<main id="view-security" class="admin-view">
+  <div class="section-title">🛡️ SECURITY CENTER</div>
+  <div class="admin-card" style="border-color:var(--neon-red)">
+    <h4 style="color:var(--neon-red);margin-bottom:12px">EMERGENCY CONTROLS</h4>
+    <div class="setting-row"><div class="setting-row-info"><h4>Emergency Lockdown</h4><p>Temporarily block user-side access.</p></div><label class="switch"><input type="checkbox" id="secEmergency" onchange="saveSecuritySwitch('emergencyLockdown',this.checked)"><span class="slider"></span></label></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Payment Lock</h4><p>Stop new payment submissions.</p></div><label class="switch"><input type="checkbox" id="secPaymentLock" onchange="saveSecuritySwitch('paymentDisabled',this.checked)"><span class="slider"></span></label></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Registration Lock</h4><p>Stop new account registration.</p></div><label class="switch"><input type="checkbox" id="secSignupLock" onchange="saveSecuritySwitch('signup',!this.checked)"><span class="slider"></span></label></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Maintenance Mode</h4><p>Show maintenance screen to users.</p></div><label class="switch"><input type="checkbox" id="secMaintenance" onchange="saveSecuritySwitch('maintenance',this.checked)"><span class="slider"></span></label></div>
+    <button class="btn btn-red btn-full" style="margin-top:12px" onclick="emergencyLockdownNow()"><i class="fas fa-power-off"></i> ACTIVATE EMERGENCY LOCKDOWN</button>
+  </div>
+  <div class="admin-card" style="border-color:var(--neon-blue)">
+    <h4 style="margin-bottom:8px">LIVE SECURITY MONITOR</h4>
+    <p style="font-size:11px;color:var(--text-muted);margin-bottom:12px">Website par record hue login failures, suspicious browser activity aur visitor details. IP/location approximate ho sakte hain. External tool ka exact naam ya kisi ka Aadhaar/phone number yahan se identify nahi hota.</p>
+    <div class="stats-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+      <div class="stat-card"><div class="stat-label">SECURITY EVENTS</div><div class="stat-value" id="secTotalEvents">0</div></div>
+      <div class="stat-card"><div class="stat-label">UNIQUE IPs</div><div class="stat-value" id="secUniqueIps">0</div></div>
+      <div class="stat-card"><div class="stat-label">LAST 24 HOURS</div><div class="stat-value" id="secLastDay">0</div></div>
+      <div class="stat-card"><div class="stat-label">VISITOR RECORDS</div><div class="stat-value" id="secVisitors">0</div></div>
+    </div>
+    <div class="form-group" style="margin-top:12px"><label>Search by IP / email / event</label><input id="securitySearch" type="search" placeholder="Search security logs..." oninput="renderSecurityLogs()"></div>
+    <div class="btn-row"><button class="btn btn-blue btn-full" onclick="renderSecurityLogs();renderVisitors();showToast('Security view refreshed')"><i class="fas fa-sync"></i> REFRESH</button><button class="btn btn-red btn-full" onclick="clearSecurityLogs()"><i class="fas fa-trash"></i> CLEAR SECURITY LOGS</button></div>
+  </div>
+  <div id="securityLogsList"></div>
+</main>
+
+<!-- SETTINGS -->
+<main id="view-settings" class="admin-view">
+  <div class="section-title">⚙️ SETTINGS</div>
+  <div class="admin-card">
+    <div class="setting-row"><div class="setting-row-info"><h4>Maintenance Mode</h4></div><label class="switch"><input type="checkbox" id="setMaintenance" onchange="saveSetting('maintenance',this.checked)"><span class="slider"></span></label></div>
+    <div class="setting-row" style="border:1px solid rgba(255,71,87,.55);padding:12px;border-radius:12px;margin-top:12px"><div class="setting-row-info"><h4 style="color:var(--neon-red)">🚨 EMERGENCY LOCKDOWN</h4><p style="font-size:10px;color:var(--text-muted)">ON karne par user website par full-screen emergency block dikhega. Admin panel alag rahega.</p></div><label class="switch"><input type="checkbox" id="setEmergencyLockdown" onchange="setEmergencyLockdown(this.checked)"><span class="slider"></span></label></div>
+    <div class="form-group"><label>Emergency message (optional)</label><input type="text" id="emergencyLockMessage" placeholder="Website temporarily locked for security review" onchange="saveSetting('emergencyLockMessage',this.value)"></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Allow Signups</h4></div><label class="switch"><input type="checkbox" id="setSignup" checked onchange="saveSetting('signup',this.checked)"><span class="slider"></span></label></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Auto-Approve Deposits</h4></div><label class="switch"><input type="checkbox" id="setAutoDeposit" onchange="saveSetting('autoDeposit',this.checked)"><span class="slider"></span></label></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Live Bot</h4></div><label class="switch"><input type="checkbox" id="setLiveBot" checked onchange="saveSetting('liveBot',this.checked)"><span class="slider"></span></label></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Anti-DevTools</h4></div><label class="switch"><input type="checkbox" id="setAntiDevtools" onchange="saveSetting('antiDevtools',this.checked)"><span class="slider"></span></label></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Disable Right Click</h4></div><label class="switch"><input type="checkbox" id="setNoRightClick" onchange="saveSetting('noRightClick',this.checked)"><span class="slider"></span></label></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Track IP</h4></div><label class="switch"><input type="checkbox" id="setTrackIp" checked onchange="saveSetting('trackIp',this.checked)"><span class="slider"></span></label></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Session Timeout (min)</h4></div><input type="number" id="setSessionTimeout" value="30" style="width:80px;background:#000;border:1px solid var(--border-glass);padding:8px;border-radius:8px;color:#fff;text-align:center" onchange="saveSetting('sessionTimeout',Number(this.value))"></div>
+    <div class="setting-row"><div class="setting-row-info"><h4>Block Data Copy</h4></div><label class="switch"><input type="checkbox" id="setBlockCopy" checked onchange="saveSetting('blockCopy',this.checked)"><span class="slider"></span></label></div>
+  </div>
+  <div class="section-title" style="margin-top:20px">ADMIN CREDENTIALS</div>
+  <div class="admin-card">
+    <div class="form-group"><label>Admin Email</label><input type="email" id="newAdminUser"></div>
+    <div class="form-group"><label>New Password</label><input type="password" id="newAdminPass"></div>
+    <div class="form-group"><label>Confirm Password</label><input type="password" id="newAdminPass2"></div>
+    <button class="btn btn-gold btn-full" onclick="changeAdminCreds()"><i class="fas fa-shield-alt"></i> UPDATE</button>
+  </div>
+  <div class="btn-row" style="margin-top:20px">
+    <button class="btn btn-blue btn-full" onclick="exportData()"><i class="fas fa-download"></i> EXPORT DATA</button>
+    <button class="btn btn-red btn-full" onclick="hardResetDatabase()"><i class="fas fa-radiation-alt"></i> FULL RESET</button>
+  </div>
+</main>
+
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+/* ==================== FIREBASE CONFIG ==================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyBdHZRtKQ5Q-LFPdc2NTh_5jPqMuM-PU3Q",
+  authDomain: "sotiner-web-a508d.firebaseapp.com",
+  databaseURL: "https://sotiner-web-a508d-default-rtdb.firebaseio.com",
+  projectId: "sotiner-web-a508d",
+  storageBucket: "sotiner-web-a508d.firebasestorage.app",
+  messagingSenderId: "878180560663",
+  appId: "1:878180560663:web:44e6b2382386dc46a99152"
+};
+
+let fbAuth=null, fbDb=null, fbReady=false;
+let lastPaymentCount = -1;
+let lastSourcePendingCount = -1;
+let reviewFilterMode='all';
+
+function loadFirebase(cb){
+  const s1=document.createElement('script');
+  s1.src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js";
+  s1.onload=()=>{
+    const s2=document.createElement('script');
+    s2.src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js";
+    s2.onload=()=>{
+      const s3=document.createElement('script');
+      s3.src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js";
+      s3.onload=()=>{
+        try{
+          firebase.initializeApp(firebaseConfig);
+          fbAuth=firebase.auth();
+          fbDb=firebase.firestore();
+          fbReady=true;
+          try{fbAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});}catch(e){}
+          try{fbAuth.onAuthStateChanged(u=>{
+            // Refresh par admin ka saved session wapas lagao (sirf allowlist wale admin email ke liye)
+            if(u && u.email && !CURRENT_ADMIN && ADMIN_EMAILS.includes(String(u.email).toLowerCase())) enterAdmin(u);
+          });}catch(e){}
+          const chip=document.getElementById('fbChip');
+          if(chip){chip.className='fb-chip on';chip.innerHTML='<i class="fas fa-circle"></i> Firebase ON';}
+        }catch(e){console.error("Firebase error:",e);}
+        cb();
+      };
+      document.body.appendChild(s3);
+    };
+    document.body.appendChild(s2);
+  };
+  document.head.appendChild(s1);
+}
+
+const ADMIN_EMAILS = ['h4xsensiapp@gmail.com'];   // must match the email list in firestore.rules
+let CURRENT_ADMIN = null;
+let LOCKED = {};                 // locked/{id} docs (code, passwords, file links)
+let ADMIN_SECRETS = {};          // adminSecrets/razorpay
+let _lockedReady = false, _migFailed = false, _migrating = false;
+
+
+/* ===== LOGIN ATTEMPT LIMITER (galat password/email par progressive wait) =====
+   Sirf FAILED login par lagta hai. Sahi login par counter reset. Signup par koi limit nahi.
+   Har email ka alag counter hai, isliye naya Gmail banane/login karne par pichle email ka lock nahi lagta. */
+const LOGIN_FREE_TRIES=3;                       // itni galat koshish tak koi wait nahi (badalna ho to yahin)
+const LOGIN_LOCK_STEPS=[10,30,120,3600,86400];  // seconds: 10 sec, 30 sec, 2 min, 1 ghanta, 1 din
+function _lfKey(e){return 'dc_lf_admin_'+String(e||'').trim().toLowerCase();}
+function _lfRead(e){try{const o=JSON.parse(localStorage.getItem(_lfKey(e))||'null');if(o&&typeof o.n==='number')return o;}catch(x){}return {n:0,until:0,last:0};}
+function _lfWrite(e,o){try{localStorage.setItem(_lfKey(e),JSON.stringify(o));}catch(x){}}
+function clearLoginFails(e){try{localStorage.removeItem(_lfKey(e));}catch(x){}}
+function loginLockLeft(e){
+  const o=_lfRead(e),now=Date.now();
+  if(o.n>0&&now>o.until&&now-o.last>86400000){clearLoginFails(e);return 0;}
+  return Math.max(0,Math.ceil((o.until-now)/1000));
+}
+function recordLoginFail(e){
+  const o=_lfRead(e),now=Date.now();
+  if(o.n>0&&now>o.until&&now-o.last>86400000)o.n=0;
+  o.n+=1;o.last=now;
+  const idx=o.n-LOGIN_FREE_TRIES;
+  o.until=idx>=0?now+LOGIN_LOCK_STEPS[Math.min(idx,LOGIN_LOCK_STEPS.length-1)]*1000:0;
+  _lfWrite(e,o);return o;
+}
+function fmtWait(s){
+  if(s<60)return s+' sec';
+  if(s<3600){const m=Math.floor(s/60),r=s%60;return m+' min'+(r?' '+r+' sec':'');}
+  const h=Math.floor(s/3600),m=Math.floor((s%3600)/60);return h+' ghanta'+(m?' '+m+' min':'');
+}
+
+
+let _admLockT=null;
+function loginMsg(msg,type){
+  try{showToast(msg,type||'success');}catch(e){}
+  const b=document.getElementById('adminLoginErr');if(!b)return;
+  clearInterval(_admLockT);
+  if(type==='error'){b.style.display='block';b.style.borderColor='#ff4757';b.textContent=msg;}
+  else{b.style.display='block';b.style.borderColor='#00ff88';b.style.color='#b8ffd9';b.textContent=msg;}
+}
+function showAdminLock(email){
+  clearInterval(_admLockT);
+  const b=document.getElementById('adminLoginErr');
+  const tick=()=>{const left=loginLockLeft(email);
+    if(left<=0){clearInterval(_admLockT);if(b){b.style.display='none';b.textContent='';}return;}
+    const m='⏳ Bahut galat attempts. '+fmtWait(left)+' baad dobara try karein.';
+    if(b){b.style.display='block';b.style.borderColor='#ff4757';b.style.color='#ffb3ba';b.textContent=m;}};
+  tick();_admLockT=setInterval(tick,1000);
+}
+
+async function adminLogin(){
+  const email = document.getElementById('adminUser').value.trim().toLowerCase();
+  const pass = document.getElementById('adminPass').value;
+  const button = document.querySelector('#adminLogin .btn-login');
+  if (!email || !pass) { loginMsg('Admin email aur password dono enter karein.', 'error'); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { loginMsg('Valid admin email enter karein.', 'error'); return; }
+  if (!fbReady || !fbAuth) { loginMsg('Firebase abhi load nahi hua. Internet check karke 5 sec baad try karein.', 'error'); return; }
+  if (!ADMIN_EMAILS.includes(email)) { loginMsg('Is email ko admin.html ke ADMIN_EMAILS allowlist me add karna hoga.', 'error'); return; }
+  { if (loginLockLeft(email) > 0) { showAdminLock(email); return; } }
+  if (button) { button.disabled = true; button.textContent = 'PLEASE WAIT...'; }
+  try {
+    const c = await fbAuth.signInWithEmailAndPassword(email, pass);
+    if (!c.user || c.user.email.toLowerCase() !== email) throw new Error('Firebase ne expected admin account return nahi kiya.');
+    clearLoginFails(email);
+    enterAdmin(c.user);
+    loginMsg('Admin login successful!');
+  } catch(e) {
+    const code = e.code || '';
+    let msg;
+    if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/invalid-login-credentials' || code === 'auth/user-not-found') {
+      recordLoginFail(email);
+      const left = loginLockLeft(email);
+      if (left > 0) { showAdminLock(email); return; }
+      msg = 'Firebase ne login reject kiya. Firebase Console me project sotiner-web-a508d → Authentication → Users kholkar exact email check karein. Account na ho to Add user karein; password galat/yaad nahi ho to Password reset dabayein.';
+    } else if (code === 'auth/operation-not-allowed') msg = 'Email/Password provider OFF hai. Firebase → Authentication → Sign-in method me enable karein.';
+    else if (code === 'auth/too-many-requests') msg = 'Bahut attempts hue. Kuch der wait karein, phir password reset karein.';
+    else if (code === 'auth/unauthorized-domain') msg = 'Ye website domain Firebase me authorized nahi hai. Firebase Console → Authentication → Settings → Authorized domains me apna domain (jaise yourname.vercel.app) add karein. (file se kholne par bhi yahi error aata hai — website ko http/https link se kholein.)';
+    else if (code === 'auth/invalid-api-key' || code === 'auth/api-key-not-valid') msg = 'Firebase API key galat/restricted hai. Google Cloud Console me API key ke website restrictions check karein.';
+    else if (code === 'auth/web-storage-unsupported') msg = 'Browser storage/cookies blocked hain. Private mode band karein ya cookies allow karein.';
+    else if (code === 'auth/network-request-failed') msg = 'Network problem. Internet aur Firebase domain access check karein.';
+    else if (code === 'auth/invalid-email') msg = 'Email format valid nahi hai.';
+    else if (code === 'auth/user-disabled') msg = 'Firebase Authentication me ye account disabled hai.';
+    else msg = 'Login fail (' + (code || 'unknown') + '): ' + (e.message || 'Unknown error');
+    loginMsg(msg + (code ? '  [' + code + ']' : ''), 'error');
+  } finally {
+    if (button) { button.disabled = false; button.innerHTML = '<i class="fas fa-sign-in-alt"></i> LOGIN'; }
+  }
+}
+
+
+function enterAdmin(user){
+  CURRENT_ADMIN = { email: user.email, uid: user.uid };
+  document.getElementById('adminLogin').classList.add('hidden');
+  const ne = document.getElementById('newAdminUser'); if (ne) { ne.value = user.email; ne.readOnly = true; }
+  if (!window._adminListeners) { window._adminListeners = true; startRealtimeListener(); startAdminExtras(); }
+  else { try { refreshDashboard(); renderAll(); } catch(e) {} }
+}
+
+async function adminForgot(){
+  const email = (document.getElementById('adminUser')?.value || ADMIN_EMAILS[0] || '').trim().toLowerCase();
+  if (!email || !ADMIN_EMAILS.includes(email)) { showToast('Admin allowlist wala email enter karein, phir reset dabayein.', 'error'); return; }
+  if (!fbReady || !fbAuth) { showToast('Firebase abhi load nahi hua. Thodi der baad try karein.', 'error'); return; }
+  try {
+    await fbAuth.sendPasswordResetEmail(email);
+    showToast('Password reset request bheji gayi. Inbox/Spam check karein: ' + email);
+  } catch(e) {
+    const code=e.code||'';
+    const msg=code==='auth/user-not-found'
+      ? 'Is email ka Firebase Authentication account nahi mila. Pehle Authentication → Users me account create karein.'
+      : code==='auth/operation-not-allowed'
+      ? 'Email/Password provider enable karein.'
+      : 'Reset fail ('+code+'): '+(e.message||'Unknown error');
+    showToast(msg, 'error');
+  }
+}
+
+function startAdminExtras(){
+  fbDb.collection('locked').onSnapshot(snap=>{
+    const m = {}; snap.forEach(d=>{ m[d.id] = d.data(); });
+    LOCKED = m; _lockedReady = true;
+    try { if (CURRENT_ADMIN) { renderSourceCodes(); renderAdminMyTools(); } } catch(e) {}
+    migrateLockedContent();
+  }, err=>console.warn('locked listener:', err));
+  fbDb.collection('adminSecrets').doc('razorpay').get().then(d=>{ if (d.exists) ADMIN_SECRETS = d.data(); try{renderUnifiedPaymentSettings();}catch(e){} }).catch(()=>{});
+}
+const LOCK_TOOL_FIELDS=['code','password','url'], LOCK_SRC_FIELDS=['fileUrl','zipPassword','notes'];
+function getLocked(id, legacy){ return LOCKED[id] || legacy || {}; }
+async function lockedSet(id, data){ await fbDb.collection('locked').doc(id).set(Object.assign({}, data, {updatedAt: Date.now()})); LOCKED[id] = Object.assign({}, data); }
+async function lockedDelete(id){ try { await fbDb.collection('locked').doc(id).delete(); delete LOCKED[id]; } catch(e) { console.warn('locked delete failed', e); } }
+
+/* One-time move of old code/password/file links/Razorpay secret out of the public app/data document */
+async function migrateLockedContent(){
+  if (_migrating || _migFailed || !_lockedReady || !CURRENT_ADMIN || !fbReady || !dbHydratedFromFirebase || dbPendingWrites>0) return;
+  const need = [];
+  (db.myTools||[]).forEach(t=>{ if (LOCK_TOOL_FIELDS.some(f=>f in t)) need.push(['tool', t, LOCK_TOOL_FIELDS]); });
+  (db.sourceCodes||[]).forEach(x=>{ if (LOCK_SRC_FIELDS.some(f=>f in x)) need.push(['source', x, LOCK_SRC_FIELDS]); });
+  const cfgSecret = !!(db.config && 'rzpKeySecret' in db.config);
+  if (!need.length && !cfgSecret) return;
+  _migrating = true;
+  try {
+    for (const [kind, item, fields] of need) {
+      if (!LOCKED[item.id]) { const d = { kind }; fields.forEach(f=>{ d[f] = item[f] || ''; }); await lockedSet(item.id, d); }
+    }
+    if (cfgSecret) {
+      await fbDb.collection('adminSecrets').doc('razorpay').set({ rzpKeySecret: db.config.rzpKeySecret || '' }, { merge: true });
+      ADMIN_SECRETS.rzpKeySecret = db.config.rzpKeySecret || '';
+    }
+    need.forEach(([k, item, fields])=>fields.forEach(f=>{ delete item[f]; }));
+    if (cfgSecret) delete db.config.rzpKeySecret;
+    const ok = await persist();
+    if (ok) showToast('🔐 Locked content secure collection me shift ho gaya');
+    else _migFailed = true;
+  } catch(e) { _migFailed = true; console.error(e); showToast('Migration fail: ' + (e.message||e.code||e), 'error'); }
+  finally { _migrating = false; }
+}
+
+function logoutAdmin(){
+  CURRENT_ADMIN = null;
+  try { fbAuth.signOut().finally(()=>location.reload()); } catch(e) { location.reload(); }
+}
+
+async function changeAdminCreds(){
+  const p1 = document.getElementById('newAdminPass').value;
+  const p2 = document.getElementById('newAdminPass2').value;
+  if (!p1 || !p2) { showToast('Naya password dono fields me bharein.', 'error'); return; }
+  if (p1 !== p2) { showToast('Dono password match nahi karte.', 'error'); return; }
+  if (p1.length < 8) { showToast('Password kam se kam 8 characters ka rakhein.', 'error'); return; }
+  try {
+    await fbAuth.currentUser.updatePassword(p1);
+    document.getElementById('newAdminPass').value = ''; document.getElementById('newAdminPass2').value = '';
+    showToast('Admin password update ho gaya.');
+  } catch(e) { showToast(e.code==='auth/requires-recent-login' ? 'Security ke liye logout karke dobara login karein, phir password badlein.' : ('Update fail: ' + (e.message||e.code)), 'error'); }
+}
+
+async function hardResetDatabase(){
+  if(!CURRENT_ADMIN){showToast('Pehle admin login karein.','error');return;}
+  if(!confirm('⚠️ FULL RESET — SAB KUCH DELETE HO JAAYEGA!\n\nContinue?')) return;
+  if(!confirm('⚠️ FINAL CONFIRMATION\n\nThis action deletes and rebuilds the app database. It does NOT reset or create any Admin Gmail/password.\n\nReally sure?')) return;
+  showToast('🔄 Resetting...');
+  try { localStorage.clear(); } catch(e){}
+  if(fbReady && fbDb){
+    try {
+      await fbDb.collection('app').doc('data').delete();
+      await fbDb.collection('app').doc('data').set(buildDefaultDB());
+    } catch(e){}
+  }
+  db = attachBase(buildDefaultDB());
+  persist();
+  setTimeout(()=>{ showToast('✅ Reset complete!'); setTimeout(()=>location.reload(), 1500); }, 1000);
+}
+
+function buildDefaultDB(){
+  return {
+    users:[],deposits:[],orders:[],messages:[],sourceCodes:[],myTools:[],myToolPurchases:[],sourcePurchases:[],notifications:[],securityLogs:[],tasks:[],taskCompletions:[],reviews:[],visitorLogs:[],
+    tools:[
+      {id:'osint-mobile',name:'Mobile Number Info',icon:'fa-mobile-alt',enabled:true,url:''},
+      {id:'osint-aadhaar',name:'Aadhaar Card Info',icon:'fa-id-card',enabled:true,url:''},
+      {id:'osint-instagram',name:'Instagram Info',icon:'fa-instagram',enabled:true,url:''},
+      {id:'osint-upi',name:'UPI Info',icon:'fa-rupee-sign',enabled:true,url:''},
+      {id:'osint-vehicle',name:'Vehicle Info',icon:'fa-car',enabled:true,url:''},
+      {id:'osint-ocean',name:'Ocean Search',icon:'fa-water',enabled:true,url:''}
+    ],
+    ads:{enabled:true,duration:15,rotate:true,slots:{}},
+    config:{brand:'DRETAIN C',youtube:'DRETAIN C',copyright:'Copyright DRETAIN C 2026',loginLogo:'',upi:'elitezone@upi',minDeposit:50,telegram:'https://t.me/',qrImageUrl:'',linkFb:'',linkIg:'',linkYt:'',linkWa:'',linkMail:'',noticeText:'H4X DEEP ON TOP',noticeLink:'',bannerImg:'',bannerLink:'',liveBotLink:'https://t.me/YourSupportBot',liveBotEnabled:true,mod1Title:'',mod1Icon:'',mod1Url:'',mod2Title:'',mod2Icon:'',mod2Url:'',mod3Title:'',mod3Icon:'',mod3Url:'',mod4Title:'',mod4Icon:'',mod4Url:'',mod5Title:'',mod5Icon:'',mod5Url:''},
+    settings:{maintenance:false,emergencyLockdown:false,emergencyLockMessage:'Website temporarily locked for security review',signup:true,autoDeposit:false,liveBot:true,paymentMode:'manual',antiDevtools:false,noRightClick:false,trackIp:true,sessionTimeout:30,blockCopy:true},
+    subscription:{enabled:true,autoRenew:false,graceDays:0,minPrice:49,weeklyBonus:15,requireVerify:true,
+      plans:[
+        {id:'SUB1',name:'Silver Weekly',desc:'7 days',tier:'silver',price:49,oldPrice:99,days:7,features:['Basic OSINT','AI Vault (5)'],active:true},
+        {id:'SUB2',name:'Gold Monthly',desc:'30 days',tier:'gold',price:199,oldPrice:499,days:30,features:['Unlimited OSINT','AI Vault (50)','4 Themes'],active:true},
+        {id:'SUB3',name:'Platinum Yearly',desc:'365 days',tier:'platinum',price:1499,oldPrice:3999,days:365,features:['Everything','Priority Support'],active:true}
+      ],
+      userSubs:[],payments:[]},
+    premium:{
+      vault:{enabled:true,silverLimit:5,goldLimit:50,notes:[]},
+      themes:{enabled:true,freeUse:false,themes:[
+        {id:'theme-default',name:'Neon Dark',primary:'#00ff88',accent:'#00d2ff',bg:'#030509',premium:false},
+        {id:'theme-purple',name:'Cyber Purple',primary:'#b83dff',accent:'#ff2a75',bg:'#0a0014',premium:true},
+        {id:'theme-red',name:'Blood Red',primary:'#ff4757',accent:'#ff2a75',bg:'#140005',premium:true},
+        {id:'theme-matrix',name:'Matrix Cyan',primary:'#00ffff',accent:'#00d2ff',bg:'#000a14',premium:true},
+        {id:'theme-gold',name:'Royal Gold',primary:'#fbbf24',accent:'#f59e0b',bg:'#0a0800',premium:true}
+      ]},
+      aiassistant:{enabled:true,dailyLimit:20},idcard:{enabled:true},
+      spinwheel:{enabled:true,minReward:1,maxReward:50,dailyLimit:1,spins:[]},
+      referral:{enabled:true,baseReward:10,subscriberMultiplier:2},
+      customalerts:{enabled:true,alerts:[]},leaderboard:{enabled:true},
+      urlshortener:{enabled:true,links:[],dailyLimit:50},
+      screenshotbeautifier:{enabled:true,images:[]},
+      anonymousmsg:{enabled:true,messages:[]},
+      passwordgen:{enabled:true,generated:[]},
+      cloudclipboard:{enabled:true,clips:[],silverLimit:10,goldLimit:100},
+      rating:{enabled:true,public:true,minDays:1,multiple:false},
+      scratchcard:{enabled:true,minReward:1,maxReward:100,dailyLimit:1,scratches:[]},
+      streak:{enabled:true,day7Bonus:50,dailyReward:5},
+      mysterybox:{enabled:true,minPrize:5,maxPrize:500,boxes:[]},
+      cyberacademy:{enabled:true,lessons:[]}
+    }
+  };
+}
+
+/* ===== SAFE SAVE: 3-way merge. Stale / default copies can never overwrite newer cloud data ===== */
+function attachBase(o){
+  if(o&&typeof o==='object'){try{Object.defineProperty(o,'__base',{value:JSON.parse(JSON.stringify(o)),enumerable:false,writable:true,configurable:true});}catch(e){}}
+  return o;
+}
+const __isObj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+const __eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function __key(x){
+  if(__isObj(x)){ if(x.id!=null)return 'id:'+x.id; if(x.code!=null)return 'code:'+x.code; }
+  return 'j:'+JSON.stringify(x);
+}
+function safeMerge(base,next,fresh){
+  if(base!==undefined&&__eq(base,next))return fresh;            // we did not touch this part -> keep the cloud value
+  if(__isObj(next)&&(fresh===undefined||__isObj(fresh))&&(base===undefined||__isObj(base))){
+    const out=Object.assign({},fresh||{}),b=base||{},f=fresh||{};
+    for(const k of Object.keys(next))out[k]=safeMerge(b[k],next[k],f[k]);
+    for(const k of Object.keys(b))if(!(k in next))delete out[k];
+    return out;
+  }
+  if(Array.isArray(next)&&(fresh===undefined||Array.isArray(fresh))&&(base===undefined||Array.isArray(base))
+     &&next.every(__isObj)&&(base||[]).every(__isObj)&&(fresh||[]).every(__isObj)){
+    return __mergeArr(base||[],next,fresh||[]);
+  }
+  return next;
+}
+function __mergeArr(base,next,fresh){
+  const bm=new Map(base.map(x=>[__key(x),x])),nm=new Map(next.map(x=>[__key(x),x]));
+  const out=fresh.slice(),idx=new Map(out.map((x,i)=>[__key(x),i]));
+  const removed=new Set();for(const k of bm.keys())if(!nm.has(k))removed.add(k);
+  for(const [k,item] of nm){
+    if(!bm.has(k)){ if(idx.has(k))out[idx.get(k)]=safeMerge(undefined,item,out[idx.get(k)]); else{out.push(item);idx.set(k,out.length-1);} }
+    else if(!__eq(bm.get(k),item)){ if(idx.has(k))out[idx.get(k)]=safeMerge(bm.get(k),item,out[idx.get(k)]); }
+  }
+  return out.filter(x=>!removed.has(__key(x)));
+}
+async function safeCloudWrite(fbDb,data){
+  const base=data&&data.__base;
+  if(!base){const e=new Error('NOT_LOADED');e.code='NOT_LOADED';throw e;}
+  const next=JSON.parse(JSON.stringify(data));
+  const ref=fbDb.collection('app').doc('data');
+  return fbDb.runTransaction(async tx=>{
+    const snap=await tx.get(ref);
+    if(!snap.exists){const e=new Error('MISSING');e.code='MISSING';throw e;}
+    const fresh=snap.data();
+    const merged=JSON.parse(JSON.stringify(safeMerge(base,next,fresh)));
+    const str=JSON.stringify(merged);
+    if(str.length>1000000){const e=new Error('TOO_BIG');e.code='TOO_BIG';e.bytes=str.length;throw e;}
+    if(str!==JSON.stringify(fresh))tx.set(ref,merged);
+    return merged;
+  });
+}
+function describeSaveError(e,forAdmin){
+  const c=e&&e.code;
+  if(c==='NOT_LOADED')return 'Server ka data abhi load nahi hua — data safe rakhne ke liye save roka gaya. Thodi der baad try karein.';
+  if(!forAdmin)return 'Save nahi ho paya. Thodi der baad dobara try karein.';
+  if(c==='MISSING')return 'Firebase database document missing hai. Pehle backup restore karein; save nahi kiya.';
+  if(c==='TOO_BIG'||c==='invalid-argument')return 'Database 1MB limit cross kar raha hai'+(e.bytes?' ('+Math.round(e.bytes/1024)+' KB)':'')+'. Gallery se base64 screenshots mat daalo, image LINKS use karo ya purana data delete karo.';
+  if(c==='permission-denied')return 'Firestore rules ne write block kiya (permission denied). Rules check karein.';
+  return 'Firebase save fail hua: '+((e&&e.message)||'unknown');
+}
+
+const DB = {
+  key:'elitezone_db_v2',
+  load(){
+    try{
+      const d = JSON.parse(localStorage.getItem(this.key));
+      if(!d) return buildDefaultDB();
+      if(!d.reviews) d.reviews=[];
+      if(!d.visitorLogs) d.visitorLogs=[];
+      if(!d.sourcePurchases) d.sourcePurchases=[];
+      if(!d.notifications) d.notifications=[];
+      if(!d.premium) d.premium=buildDefaultDB().premium;
+      return d;
+    }catch(e){return buildDefaultDB();}
+  },
+  save(data){try{localStorage.setItem(this.key,JSON.stringify(data));return true;}catch(e){console.error('Local save failed:',e);return false;}}
+};
+
+let db=DB.load();
+/* Serialize writes and ignore listener echoes while a local save is in flight.
+   This prevents an older Firestore snapshot from replacing the just-edited tool list. */
+let dbWriteChain=Promise.resolve();
+let dbPendingWrites=0;
+let dbWriteErrorShown=false;
+let dbHydratedFromFirebase=false;
+let deferredSnap=null;
+async function syncToFirebase(data){
+  if(!fbReady || !fbDb) throw new Error('Firebase abhi connect nahi hua. Connection complete hone ke baad dobara Save karein.');
+  if(!dbHydratedFromFirebase) throw new Error('Firebase ka purana database abhi load ho raha hai. Products safe rakhne ke liye thodi der baad Save karein.');
+  const snapshot=JSON.parse(JSON.stringify(data));
+  if(data.__base)Object.defineProperty(snapshot,'__base',{value:data.__base,enumerable:false});
+  dbPendingWrites++;
+  const write=dbWriteChain.then(()=>safeCloudWrite(fbDb,snapshot));   // transaction + 3-way merge
+  dbWriteChain=write.catch(err=>{console.error('Firebase save failed:',err);});
+  try{
+    await write;
+    return true;
+  }catch(error){
+    console.error('Firebase save failed:',error);
+    throw new Error(describeSaveError(error,true));
+  }finally{
+    dbPendingWrites=Math.max(0,dbPendingWrites-1);
+    if(dbPendingWrites===0&&deferredSnap){const s=deferredSnap;deferredSnap=null;try{applyRemote(s);}catch(e){console.error(e);}}
+  }
+}
+async function persist(){
+  if(!dbHydratedFromFirebase){showToast('Firebase ka existing data abhi load nahi hua. Data safe rakhne ke liye Save roka gaya. Thodi der baad try karein.','error');return false;}
+  try{
+    refreshDashboard();
+    await syncToFirebase(db);
+    DB.save(db);
+    return true;
+  }catch(error){
+    showToast(error.message||'Save failed','error');
+    /* Cloud me save nahi hua -> admin screen par bhi fake "saved" data mat dikhao */
+    try{
+      if(dbPendingWrites===0&&fbReady&&fbDb){
+        const s=await fbDb.collection('app').doc('data').get();
+        if(s.exists){applyRemote(s);}
+      }
+    }catch(e){}
+    return false;
+  }
+}
+
+function applyRemote(snap){
+  if(snap.exists){
+    db = attachBase(snap.data());
+    if(!db.reviews) db.reviews=[];
+    if(!db.visitorLogs) db.visitorLogs=[];
+    if(!db.sourcePurchases) db.sourcePurchases=[];
+    if(!db.notifications) db.notifications=[];
+    if(!db.subscription) db.subscription = buildDefaultDB().subscription;
+    if(!db.subscription.payments) db.subscription.payments = [];
+    if(!db.subscription.userSubs) db.subscription.userSubs = [];
+    if(!db.subscription.plans) db.subscription.plans = buildDefaultDB().subscription.plans;
+    if(!db.premium) db.premium = buildDefaultDB().premium;
+    if(!db.tools) db.tools = buildDefaultDB().tools;
+    try{ localStorage.setItem(DB.key, JSON.stringify(db)); }catch(e){}
+    if(CURRENT_ADMIN){
+      try{
+        const ae=document.activeElement;
+        const typing=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&ae.closest&&ae.closest('.admin-view,.modal');
+        refreshDashboard();
+        if(!typing) renderAll();   /* admin type kar raha ho to form reset mat karo */
+      }catch(e){}
+      setTimeout(migrateLockedContent,0);
+    }
+  } else {
+    const hasSavedRecords = ['products','modApks','sourceCodes','myTools','myToolPurchases','sourcePurchases','orders','users','deposits']
+      .some(key => Array.isArray(db && db[key]) && db[key].length > 0);
+    if(hasSavedRecords){
+      fbDb.collection('app').doc('data').set(JSON.parse(JSON.stringify(db))).catch(err=>console.error('Existing local database could not be restored:',err));
+    } else {
+      console.warn('Firestore data document is missing. No empty database was written. Restore the existing database backup before saving.');
+      showToast('Database document missing — no products were overwritten. Restore your Firebase data backup.', 'error');
+    }
+  }
+}
+
+function startRealtimeListener(){
+  if(!fbReady || !fbDb)return;
+  fbDb.collection('app').doc('data').onSnapshot(snap=>{
+    dbHydratedFromFirebase=true;
+    if(dbPendingWrites>0){deferredSnap=snap;return;}
+    applyRemote(snap);
+  }, err=>{dbHydratedFromFirebase=false;console.warn("Listener error:", err);showToast('Firebase se existing data load nahi hua. Abhi koi Save nahi kiya ja sakta.','error');});
+}
+
+function playNotificationSound(){
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);gain.connect(ctx.destination);
+    osc.frequency.value = 880;
+    gain.gain.setValueAtTime(0.3, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+    osc.start();osc.stop(ctx.currentTime + 0.5);
+  }catch(e){}
+}
+
+function showToast(msg,type='success'){
+  const t=document.getElementById('toast');
+  if(!t)return;
+  t.className='toast show'+(type==='error'?' error':'');
+  t.querySelector('span').innerText=msg;
+  t.querySelector('i').className=type==='error'?'fas fa-exclamation-circle':'fas fa-check-circle';
+  clearTimeout(window._toastT);
+  window._toastT=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+function logSecurityEvent(type, details){
+  if(!db.securityLogs) db.securityLogs=[];
+  db.securityLogs.push({id:'SEC'+Date.now(),type,details,time:Date.now(),ip:'admin'});
+  if(db.securityLogs.length>500) db.securityLogs=db.securityLogs.slice(-500);
+  persist();
+}
+
+function toggleDrawer(){
+  document.getElementById('drawerMenu').classList.toggle('open');
+  document.getElementById('menuOverlay').classList.toggle('open');
+}
+function switchTabByName(name){
+  if(!CURRENT_ADMIN)return;
+  document.querySelectorAll('.menu-item').forEach(m=>m.classList.toggle('active',m.dataset.tab===name));
+  document.querySelectorAll('.admin-view').forEach(v=>v.classList.remove('active'));
+  const t=document.getElementById('view-'+name); if(t) t.classList.add('active');
+  window.scrollTo(0,0);
+  try{renderAll();}catch(e){}
+  toggleDrawer();
+}
+function openModal(html){document.getElementById('modalContent').innerHTML=html;document.getElementById('modalOverlay').classList.add('open');}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('open');}
+
+/* ==================== DASHBOARD ==================== */
+function refreshDashboard(){
+  if(!db)return;
+  const elUsers=document.getElementById('statUsers');
+  if(!elUsers)return;
+  elUsers.innerText=(db.users||[]).length;
+  const total=(db.users||[]).reduce((s,u)=>s+(Number(u.wallet)||0),0);
+  document.getElementById('statWallet').innerText='₹'+total.toLocaleString();
+  const subCount = (db.subscription && db.subscription.userSubs) ? db.subscription.userSubs.filter(s=>s.status==='active').length : 0;
+  document.getElementById('statSubs').innerText = subCount;
+  const pendingPayments = (db.subscription && db.subscription.payments) ? db.subscription.payments.filter(p=>p.status==='pending').length : 0;
+  const pendingSource = (db.sourcePurchases||[]).filter(p=>p.status==='pending').length;
+  const bSubs = document.getElementById('badgeSubs');
+  if(bSubs){
+    if(pendingPayments > 0){
+      bSubs.innerText = '🔔 '+pendingPayments;
+      bSubs.style.background = 'var(--neon-red)';
+      bSubs.style.color = '#fff';
+      bSubs.style.animation = 'pulseBan 1.5s infinite';
+    } else {
+      bSubs.innerText = subCount;
+      bSubs.style.background = 'rgba(255,255,255,.1)';
+      bSubs.style.color = 'var(--neon-gold)';
+      bSubs.style.animation = 'none';
+    }
+  }
+  const newReviews = (db.reviews||[]).filter(r=>r.isNew).length;
+  const bellBtn = document.getElementById('bellNotifBtn');
+  const bellCount = document.getElementById('bellNotifCount');
+  if(bellBtn && bellCount){
+    const totalNotif = pendingPayments + newReviews + pendingSource;
+    if(totalNotif > 0){ bellBtn.style.display = 'flex'; bellCount.innerText = totalNotif; }
+    else { bellBtn.style.display = 'none'; }
+  }
+  const badgeReviews = document.getElementById('badgeReviews');
+  if(badgeReviews) badgeReviews.innerText = newReviews;
+  const badgeSourcePending = document.getElementById('badgeSourcePending');
+  if(badgeSourcePending){
+    if(pendingSource > 0){ badgeSourcePending.innerText = pendingSource; badgeSourcePending.style.background = 'var(--neon-red)'; badgeSourcePending.style.color = '#fff'; }
+    else { badgeSourcePending.innerText = '0'; badgeSourcePending.style.background = 'rgba(255,255,255,.1)'; badgeSourcePending.style.color = 'var(--neon-blue)'; }
+  }
+  const vaultCount = (db.premium && db.premium.vault && db.premium.vault.notes) ? db.premium.vault.notes.length : 0;
+  document.getElementById('statVault').innerText = vaultCount;
+  const pending=(db.deposits||[]).filter(d=>d.status==='pending').length;
+  document.getElementById('statPending').innerText=pending;
+  const badge=document.getElementById('badgePendingDep'); if(badge) badge.innerText=pending;
+  document.getElementById('statHacks').innerText = (db.securityLogs||[]).length;
+  document.getElementById('statReviews').innerText = (db.reviews||[]).length;
+  document.getElementById('statVisitors').innerText = (db.visitorLogs||[]).length;
+  document.getElementById('statSources').innerText = (db.sourceCodes||[]).length;
+  document.getElementById('statSourceSales').innerText = (db.sourcePurchases||[]).filter(p=>p.status==='approved').length;
+  
+  const srcAlert = document.getElementById('sourcePendingAlert');
+  const srcText = document.getElementById('sourcePendingText');
+  if(srcAlert && srcText){
+    if(pendingSource > 0){ srcAlert.style.display='block'; srcText.innerText = `${pendingSource} source payment${pendingSource>1?'s':''} awaiting approval.`; }
+    else srcAlert.style.display='none';
+  }
+  
+  if(lastSourcePendingCount >= 0 && pendingSource > lastSourcePendingCount && CURRENT_ADMIN){
+    showToast(`🔔 ${pendingSource - lastSourcePendingCount} naya source payment aaya!`);
+    try{ playNotificationSound(); }catch(e){}
+  }
+  lastSourcePendingCount = pendingSource;
+  
+  const payAlert = document.getElementById('paymentAlertBox');
+  const payText = document.getElementById('paymentAlertText');
+  if(payAlert && payText){
+    if(pendingPayments > 0){ payAlert.style.display='block'; payText.innerText = `${pendingPayments} subscription payment${pendingPayments>1?'s':''} pending.`; }
+    else payAlert.style.display='none';
+  }
+  const payBadge = document.getElementById('pendingPayCountBadge');
+  if(payBadge){ if(pendingPayments>0){ payBadge.style.display='inline-block'; payBadge.innerText=pendingPayments+' NEW'; } else payBadge.style.display='none'; }
+  
+  const recent=[];
+  (db.sourcePurchases||[]).slice(-3).reverse().forEach(p=>recent.push({icon:'fa-shopping-cart',color:'var(--neon-blue)',text:`${p.email} → ${p.sourceTitle} (₹${p.amount})`}));
+  (db.reviews||[]).slice(-2).reverse().forEach(r=>recent.push({icon:'fa-star',color:'#fbbf24',text:`${r.email} → ${r.stars}★`}));
+  (db.users||[]).slice(-3).reverse().forEach(u=>recent.push({icon:'fa-user-plus',color:'var(--neon-blue)',text:`${u.name} (${u.email})`}));
+  const el=document.getElementById('recentActivity');
+  if(!el)return;
+  if(!recent.length){el.innerHTML='<div class="empty"><i class="fas fa-inbox"></i><p>No activity</p></div>';return;}
+  el.innerHTML=recent.map(r=>`<div class="admin-card" style="padding:12px"><div style="display:flex;align-items:center;gap:12px"><i class="fas ${r.icon}" style="color:${r.color}"></i><span style="font-size:12px">${r.text}</span></div></div>`).join('');
+}
+
+/* ==================== ADMIN MANAGED MY TOOLS ==================== */
+async function adminAddMyTool(){
+  const type=document.getElementById('admToolType').value==='termux'?'termux':'python';
+  const name=document.getElementById('admToolName').value.trim();
+  const desc=document.getElementById('admToolDesc').value.trim();
+  const imageRaw=document.getElementById('admToolImage').value.trim();
+  const image=imageRaw?normalizeAdminUrl(imageRaw):'';
+  if(imageRaw&&!image){showToast('Valid banner image URL dein','error');return;}
+  const code=document.getElementById('admToolCode').value;
+  const password=document.getElementById('admToolPassword').value;
+  const rawUrl=document.getElementById('admToolUrl').value.trim();
+  const url=rawUrl?normalizeAdminUrl(rawUrl):'';
+  const price=Math.max(0,Number(document.getElementById('admToolPrice').value)||0);
+  const editId=document.getElementById('admToolEditId').value;
+  const features=document.getElementById('admToolFeatures').value.split(',').map(f=>f.trim()).filter(f=>f);
+  const screenshots=(window._toolShots||[]).slice();
+  if(!name){showToast('Tool name required','error');return;}
+  if(!code.trim()&&!rawUrl){showToast('Code ya download URL add karein','error');return;}
+  if(rawUrl&&!url){showToast('Valid http/https URL dein','error');return;}
+  db.myTools=db.myTools||[];
+  let item=null,id;
+  if(editId){
+    item=db.myTools.find(x=>x.id===editId);
+    if(!item){showToast('Tool not found','error');return;}
+    id=item.id;
+  }else{
+    const pythonCount=db.myTools.filter(x=>x.type==='python'&&x.enabled!==false).length;
+    if(type==='python'&&pythonCount>=50){showToast('Maximum 50 Python tools allowed. Existing tools ko edit ya disable karein.','error');return;}
+    id='MT'+Date.now();
+  }
+  /* Secret fields go to the protected locked/{id} document, never into the public app/data document */
+  try{await lockedSet(id,{kind:'tool',code,password,url});}
+  catch(e){showToast('Locked content save fail: '+(e.code||e.message)+' — Firestore rules / admin login check karein.','error');return;}
+  const pub={type,name,desc,image,features,screenshots,price};
+  if(item){Object.assign(item,pub,{updatedAt:Date.now()});LOCK_TOOL_FIELDS.forEach(f=>{delete item[f];});}
+  else db.myTools.push(Object.assign({id},pub,{enabled:true,createdAt:Date.now()}));
+  const saved=await persist();
+  renderAdminMyTools();
+  if(saved){adminCancelToolEdit();showToast(editId?'Tool updated':'Tool user panel mein add ho gaya');}
+  else{showToast('Save nahi hua. Firebase connection/rules check karein; form data abhi clear nahi kiya.','error');}
+}
+
+/* ===== TOOL SCREENSHOTS ===== */
+window._toolShots=window._toolShots||[];
+function renderToolShots(){
+  const el=document.getElementById('admToolShotsPreview');if(!el)return;
+  el.innerHTML=(window._toolShots||[]).map((u,i)=>`<div style="position:relative;width:72px;height:72px"><img src="${u}" style="width:100%;height:100%;object-fit:cover;border-radius:8px;border:1px solid rgba(0,210,255,.4)"><button type="button" onclick="removeToolShot(${i})" style="position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:0;background:#ff4757;color:#fff;font-size:11px;line-height:20px;padding:0;cursor:pointer">×</button></div>`).join('');
+}
+function removeToolShot(i){window._toolShots.splice(i,1);renderToolShots();}
+function addToolShotLink(){
+  const inp=document.getElementById('admToolShotLink');const v=(inp.value||'').trim();
+  if(!/^https?:\/\//i.test(v)){showToast('Valid image link dalo (https://...)','error');return;}
+  window._toolShots.push(v);inp.value='';renderToolShots();
+}
+async function addToolShotsFromGallery(input){
+  const files=Array.from(input.files||[]);
+  for(const f of files){try{window._toolShots.push(await compressShot(f));}catch(e){showToast('Image load fail: '+f.name,'error');}}
+  input.value='';renderToolShots();showToast('📸 '+files.length+' screenshot add hue');
+}
+
+function adminEditMyTool(id){const t=(db.myTools||[]).find(x=>x.id===id);if(!t)return;
+  document.getElementById('admToolEditId').value=t.id;document.getElementById('admToolType').value=t.type||'python';
+  document.getElementById('admToolName').value=t.name||'';document.getElementById('admToolDesc').value=t.desc||'';document.getElementById('admToolImage').value=t.image||'';
+  const L=getLocked(t.id,t);document.getElementById('admToolPrice').value=Number(t.price)||0;document.getElementById('admToolCode').value=L.code||'';
+  document.getElementById('admToolPassword').value=L.password||'';document.getElementById('admToolUrl').value=L.url||'';
+  document.getElementById('admToolFeatures').value=(t.features||[]).join(',');window._toolShots=(t.screenshots||[]).slice();renderToolShots();
+  document.getElementById('admToolSubmitBtn').innerHTML='<i class="fas fa-save"></i> UPDATE TOOL';document.getElementById('admToolCancelBtn').style.display='block';
+  document.getElementById('view-mytools').scrollIntoView({behavior:'smooth'});
+}
+function adminCancelToolEdit(){window._toolShots=[];renderToolShots();['admToolFeatures','admToolEditId','admToolName','admToolDesc','admToolImage','admToolCode','admToolPassword','admToolUrl'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});document.getElementById('admToolPrice').value=49;document.getElementById('admToolSubmitBtn').innerHTML='<i class="fas fa-plus"></i> ADD TOOL TO USER PANEL';document.getElementById('admToolCancelBtn').style.display='none';}
+function escapeAdminTool(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderAdminMyTools(){
+  const el=document.getElementById('adminMyToolsList');
+  if(!el)return;
+  const items=(db.myTools||[]).slice().reverse();
+  if(!items.length){el.innerHTML='<div class="empty"><i class="fas fa-toolbox"></i><p>Abhi koi Python / Termux tool upload nahi hai</p></div>';return;}
+  el.innerHTML=items.map(t=>{
+    const id=escapeAdminTool(t.id);
+    const name=escapeAdminTool(t.name||'Untitled tool');
+    const type=(t.type==='termux'?'Termux Tool':'Python Code');
+    const price=Number(t.price)||0;
+    const status=t.enabled===false?'Disabled':'Active';
+    return `<div class="admin-card" style="margin:10px 0;border-left:3px solid var(--neon-purple)">
+      <div class="card-head"><div><h4>${name}</h4><p>${type} · ₹${price} · ${status}</p></div></div>
+      <p style="font-size:12px;color:var(--text-muted);margin:6px 0">${escapeAdminTool(t.desc||'No description')}</p>
+      <div class="btn-row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button class="btn btn-outline" onclick="adminEditMyTool('${id}')"><i class="fas fa-edit"></i> EDIT</button>
+        <button class="btn btn-red" onclick="adminDeleteMyTool('${id}')"><i class="fas fa-trash"></i> DELETE</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function adminDeleteMyTool(id){if(!confirm('Is tool ko user panel se delete karein?'))return;db.myTools=(db.myTools||[]).filter(t=>t.id!==id);lockedDelete(id);persist();renderAdminMyTools();showToast('Tool deleted');}
+
+/* ==================== SOURCE CODE ==================== */
+async function addSourceCode(){
+  const title=document.getElementById('srcTitle').value.trim();
+  const desc=document.getElementById('srcDesc').value.trim();
+  const price=Number(document.getElementById('srcPrice').value||0);
+  const image=document.getElementById('srcImage').value.trim();
+  const detailsUrl=document.getElementById('srcDetailsUrl').value.trim();
+  const fileUrl=document.getElementById('srcFileUrl').value.trim();
+  const zipPassword=document.getElementById('srcZipPassword').value.trim();
+  const notes=document.getElementById('srcNotes').value.trim();
+  const features=document.getElementById('srcFeatures').value.split(',').map(f=>f.trim()).filter(f=>f);
+  const screenshots=(window._srcShots||[]).slice();
+  const subsOnly=document.getElementById('srcSubsOnly').value==='true';
+  if(!title){showToast('Title required','error');return;}
+  if(detailsUrl && !/^https?:\/\//i.test(detailsUrl)){showToast('Valid Telegram details URL dein','error');return;}
+  if(price>0 && !fileUrl){showToast('File URL required for paid source','error');return;}
+  if(price>0 && !zipPassword){showToast('ZIP password required','error');return;}
+  db.sourceCodes=db.sourceCodes||[];
+  const editId=window._editingSourceId;const existing=editId&&db.sourceCodes.find(x=>x.id===editId);
+  const id=existing?existing.id:'SRC'+Date.now();
+  try{await lockedSet(id,{kind:'source',fileUrl,zipPassword,notes});}
+  catch(e){showToast('Locked content save fail: '+(e.code||e.message)+' — Firestore rules / admin login check karein.','error');return;}
+  const pub={title,desc,price,image,screenshots,detailsUrl,features,subsOnly};
+  if(existing){Object.assign(existing,pub,{updatedAt:Date.now()});LOCK_SRC_FIELDS.forEach(f=>{delete existing[f];});}
+  else db.sourceCodes.push(Object.assign({id},pub,{time:Date.now()}));
+  const ok=await persist();
+  if(!ok){showToast('Save nahi hua — form data rakha gaya hai.','error');return;}
+  window._editingSourceId=null;
+  renderSourceCodes();
+  showToast(existing?'Source updated':'✅ Source added!');
+  const srcBtn=document.querySelector('#view-sourcezone button[onclick="addSourceCode()"]');if(srcBtn)srcBtn.innerHTML='<i class="fas fa-plus"></i> ADD SOURCE CODE';
+  ['srcTitle','srcDesc','srcImage','srcDetailsUrl','srcFileUrl','srcZipPassword','srcNotes','srcFeatures'].forEach(i=>{const el=document.getElementById(i); if(el) el.value='';});
+  document.getElementById('srcPrice').value='49';
+  document.getElementById('srcSubsOnly').value='false';
+  window._srcShots=[];renderSrcShots();
+}
+
+
+/* ===== SOURCE SCREENSHOTS ===== */
+window._srcShots=window._srcShots||[];
+function renderSrcShots(){
+  const el=document.getElementById('srcShotsPreview');if(!el)return;
+  el.innerHTML=(window._srcShots||[]).map((u,i)=>`<div style="position:relative;width:72px;height:72px"><img src="${u}" style="width:100%;height:100%;object-fit:cover;border-radius:8px;border:1px solid rgba(0,210,255,.4)"><button type="button" onclick="removeSrcShot(${i})" style="position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:0;background:#ff4757;color:#fff;font-size:11px;line-height:20px;padding:0;cursor:pointer">×</button></div>`).join('');
+}
+function removeSrcShot(i){window._srcShots.splice(i,1);renderSrcShots();}
+function addSrcShotLink(){
+  const inp=document.getElementById('srcShotLink');const v=(inp.value||'').trim();
+  if(!/^https?:\/\//i.test(v)){showToast('Valid image link dalo (https://...)','error');return;}
+  window._srcShots.push(v);inp.value='';renderSrcShots();
+}
+function compressShot(file){
+  return new Promise((res,rej)=>{
+    const fr=new FileReader();
+    fr.onerror=()=>rej(new Error('read'));
+    fr.onload=()=>{
+      const img=new Image();
+      img.onerror=()=>rej(new Error('img'));
+      img.onload=()=>{
+        const max=900,sc=Math.min(1,max/Math.max(img.width,img.height));
+        const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        res(c.toDataURL('image/jpeg',0.65));
+      };
+      img.src=fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+async function addSrcShotsFromGallery(input){
+  const files=Array.from(input.files||[]);
+  for(const f of files){
+    try{window._srcShots.push(await compressShot(f));}catch(e){showToast('Image load fail: '+f.name,'error');}
+  }
+  input.value='';renderSrcShots();
+  showToast('📸 '+files.length+' screenshot add hue');
+}
+
+function renderSourceCodes(){
+  const el=document.getElementById('sourceCodeList'); if(!el)return;
+  const list=(db.sourceCodes||[]).slice().reverse();
+  const badge=document.getElementById('srcCountBadge');
+  if(badge) badge.innerText=list.length;
+  
+  if(!list.length){el.innerHTML='<div class="empty"><i class="fas fa-file-code"></i><p>No sources yet</p></div>';return;}
+  
+  const purchases=db.sourcePurchases||[];
+  
+  el.innerHTML=list.map(s=>{
+    const sold=purchases.filter(p=>p.sourceId===s.id && p.status==='approved').length;
+    const pending=purchases.filter(p=>p.sourceId===s.id && p.status==='pending').length;
+    return `
+    <div class="admin-card" style="border-color:var(--neon-blue)">
+      <div class="card-head"><div>
+        <h4>${s.title} <span class="badge ${s.price===0?'green':'gold'}">₹${s.price}</span> ${s.subsOnly?'<span class="badge purple">PRO</span>':''}</h4>
+        <p>${s.desc||''}</p>
+        <div style="margin-top:6px">
+          <span class="badge blue">💰 ${sold} sold</span>
+          ${pending>0?`<span class="badge gold" style="animation:pulseBan 1.5s infinite">⏳ ${pending} pending</span>`:''}
+          ${s.features&&s.features.length?`<span class="badge gold">${s.features.length} features</span>`:''}
+          ${s.screenshots&&s.screenshots.length?`<span class="badge blue">📸 ${s.screenshots.length}</span>`:''}
+        </div>
+      </div></div>
+      
+      <div style="background:rgba(255,71,87,0.08);border:1px solid rgba(255,71,87,0.3);border-radius:8px;padding:10px;margin:8px 0;font-size:10px">
+        <p style="color:var(--neon-red);font-weight:700;margin-bottom:4px"><i class="fas fa-lock"></i> LOCKED CONTENT</p>
+        <p style="color:var(--text-muted);word-break:break-all;margin-bottom:2px">🔗 ${securitySafe(getLocked(s.id,s).fileUrl)||'—'}</p>
+        <p style="color:var(--text-muted);font-family:monospace">🔑 ${securitySafe(getLocked(s.id,s).zipPassword)||'—'}</p>
+      </div>
+      
+      <div class="btn-row">
+        <button class="btn btn-green" onclick="viewSourceBuyers('${s.id}')"><i class="fas fa-users"></i> Buyers (${sold})</button>
+        <button class="btn btn-blue" onclick="editSourceCode('${s.id}')"><i class="fas fa-edit"></i> Edit</button>
+        <button class="btn btn-red" onclick="deleteSourceCode('${s.id}')"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function viewSourceBuyers(sourceId){
+  const s=(db.sourceCodes||[]).find(x=>x.id===sourceId);
+  if(!s){showToast('Not found','error');return;}
+  
+  const purchases=(db.sourcePurchases||[]).filter(p=>p.sourceId===sourceId);
+  const pending=purchases.filter(p=>p.status==='pending');
+  const approved=purchases.filter(p=>p.status==='approved');
+  
+  let html=`<h3 style="color:var(--neon-blue)"><i class="fas fa-users"></i> Buyers: ${s.title}</h3>`;
+  html+=`<p style="font-size:11px;color:var(--text-muted);margin-bottom:15px">Price: ₹${s.price} • ${approved.length} approved • ${pending.length} pending</p>`;
+  
+  if(pending.length){
+    html+=`<h4 style="color:var(--neon-gold);font-size:13px;margin:10px 0">⏳ PENDING (${pending.length})</h4>`;
+    html+=pending.map(p=>`
+      <div class="buyer-pending">
+        <p style="font-size:12px;font-weight:700;color:#fff">${p.email}</p>
+        <p style="font-size:10px;color:var(--text-muted);margin:4px 0">UTR: ${p.utr||'—'} • ₹${p.amount}</p>
+        <p style="font-size:10px;color:var(--text-muted);margin-bottom:8px">${new Date(p.time).toLocaleString()}</p>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-green" style="flex:1;padding:6px;font-size:10px" onclick="approveSourcePurchase('${p.id}')"><i class="fas fa-check"></i> Approve</button>
+          <button class="btn btn-red" style="flex:1;padding:6px;font-size:10px" onclick="rejectSourcePurchase('${p.id}')"><i class="fas fa-times"></i> Reject</button>
+        </div>
+      </div>
+    `).join('');
+  }
+  
+  if(approved.length){
+    html+=`<h4 style="color:var(--neon-green);font-size:13px;margin:15px 0 10px">✅ APPROVED (${approved.length})</h4>`;
+    html+=approved.map(p=>`
+      <div class="buyer-card">
+        <p style="font-size:12px;font-weight:700;color:#fff">${p.email}</p>
+        <p style="font-size:10px;color:var(--text-muted)">${new Date(p.time).toLocaleString()}</p>
+      </div>
+    `).join('');
+  }
+  
+  if(!purchases.length){
+    html+=`<div class="empty"><i class="fas fa-inbox"></i><p>No purchases yet</p></div>`;
+  }
+  
+  html+=`<div class="btn-row" style="margin-top:15px"><button class="btn btn-outline btn-full" onclick="closeModal()">Close</button></div>`;
+  
+  openModal(html);
+}
+
+function approveSourcePurchase(purchaseId){
+  const p=(db.sourcePurchases||[]).find(x=>x.id===purchaseId);
+  if(!p){showToast('Not found','error');return;}
+  
+  p.status='approved';
+  p.approvedAt=Date.now();
+  
+  if(!db.notifications) db.notifications=[];
+  db.notifications.push({
+    id:'N'+Date.now(),
+    email:p.email,
+    title:'✅ Source Code Unlocked!',
+    body:`Your source code "${p.sourceTitle}" is now unlocked! Open Source Zone to download.`,
+    type:'source_unlock',
+    time:Date.now()
+  });
+  
+  persist();
+  renderSourceCodes();
+  closeModal();
+  showToast('✅ Approved! User ko file unlock ho gayi.');
+}
+
+function rejectSourcePurchase(purchaseId){
+  const p=(db.sourcePurchases||[]).find(x=>x.id===purchaseId);
+  if(!p){showToast('Not found','error');return;}
+  
+  p.status='rejected';
+  
+  if(!db.notifications) db.notifications=[];
+  db.notifications.push({
+    id:'N'+Date.now(),
+    email:p.email,
+    title:'❌ Payment Rejected',
+    body:`Your payment for "${p.sourceTitle}" was rejected. Contact support if you paid.`,
+    type:'source_reject',
+    time:Date.now()
+  });
+  
+  persist();
+  renderSourceCodes();
+  closeModal();
+  showToast('Rejected','error');
+}
+
+function editSourceCode(id){
+  const x=(db.sourceCodes||[]).find(v=>v.id===id);if(!x)return;
+  document.getElementById('srcTitle').value=x.title||'';document.getElementById('srcDesc').value=x.desc||'';
+  document.getElementById('srcPrice').value=Number(x.price)||0;document.getElementById('srcImage').value=x.image||'';document.getElementById('srcDetailsUrl').value=x.detailsUrl||'';
+  const L=getLocked(x.id,x);document.getElementById('srcFileUrl').value=L.fileUrl||'';document.getElementById('srcZipPassword').value=L.zipPassword||'';
+  document.getElementById('srcNotes').value=L.notes||'';document.getElementById('srcFeatures').value=(x.features||[]).join(',');
+  document.getElementById('srcSubsOnly').value=x.subsOnly?'true':'false';
+  window._srcShots=(x.screenshots||[]).slice();renderSrcShots();
+  window._editingSourceId=id;const btn=document.querySelector('#view-sourcezone button[onclick="addSourceCode()"]');if(btn)btn.innerHTML='<i class="fas fa-save"></i> UPDATE SOURCE';
+  document.getElementById('view-sourcezone').scrollIntoView({behavior:'smooth'});
+}
+function deleteSourceCode(id){
+  if(!confirm('Delete? All purchases bhi delete ho jayenge.'))return;
+  db.sourceCodes=(db.sourceCodes||[]).filter(s=>s.id!==id);
+  db.sourcePurchases=(db.sourcePurchases||[]).filter(p=>p.sourceId!==id);
+  lockedDelete(id);persist();
+  renderSourceCodes();
+  refreshDashboard();
+}
+
+/* ==================== REVIEWS ==================== */
+function filterReviews(mode){reviewFilterMode=mode;renderReviews();}
+function renderReviews(){
+  const el=document.getElementById('reviewsList'); if(!el)return;
+  const q=(document.getElementById('reviewSearch')?.value||'').toLowerCase();
+  let list=(db.reviews||[]).slice().reverse();
+  if(reviewFilterMode==='new') list=list.filter(r=>r.isNew);
+  else if(reviewFilterMode==='5') list=list.filter(r=>r.stars===5);
+  else if(reviewFilterMode==='1') list=list.filter(r=>r.stars===1);
+  if(q) list=list.filter(r=>(r.email||'').toLowerCase().includes(q)||(r.ip||'').toLowerCase().includes(q));
+  const allReviews=db.reviews||[];
+  const avg = allReviews.length ? (allReviews.reduce((s,r)=>s+r.stars,0)/allReviews.length).toFixed(1) : '0.0';
+  document.getElementById('avgRating').innerText=avg;
+  document.getElementById('totalReviews').innerText=allReviews.length;
+  document.getElementById('newReviews').innerText=allReviews.filter(r=>r.isNew).length;
+  if(!list.length){el.innerHTML='<div class="empty"><i class="fas fa-star"></i><p>No reviews yet</p></div>';return;}
+  el.innerHTML=list.map(r=>{
+    let starsHtml='';
+    for(let i=1;i<=5;i++) starsHtml+=`<span class="${i<=r.stars?'':'off'}">★</span>`;
+    return `<div class="review-card">
+      <div class="review-head">
+        <div><h4>${r.userName||r.email} ${r.isNew?'<span class="badge red">NEW</span>':''}</h4><p>${r.email} • ${new Date(r.time).toLocaleString()}</p></div>
+        <div class="stars-display">${starsHtml}</div>
+      </div>
+      ${r.text?`<div class="review-body">"${r.text}"</div>`:''}
+      ${r.ip?`<span class="ip-tag"><i class="fas fa-map-marker-alt"></i> ${r.ip}</span>`:''}
+      <div class="btn-row" style="margin-top:10px">
+        ${r.isNew?`<button class="btn btn-green" onclick="markReviewRead('${r.id}')"><i class="fas fa-check"></i> Read</button>`:''}
+        <button class="btn btn-red" onclick="deleteReview('${r.id}')"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function markReviewRead(id){ const r=(db.reviews||[]).find(x=>x.id===id); if(!r)return; r.isNew=false; persist(); renderReviews(); refreshDashboard(); }
+function deleteReview(id){ if(!confirm('Delete this review?'))return; db.reviews=(db.reviews||[]).filter(r=>r.id!==id); persist(); renderReviews(); refreshDashboard(); showToast('Review deleted'); }
+
+/* ==================== VISITORS ==================== */
+function renderVisitors(){
+  const el=document.getElementById('visitorsList'); if(!el)return;
+  const q=(document.getElementById('visitorSearch')?.value||'').toLowerCase();
+  let list=(db.visitorLogs||[]).slice().reverse();
+  if(q) list=list.filter(v=>(v.ip||'').toLowerCase().includes(q)||(v.email||'').toLowerCase().includes(q)||(v.referrer||'').toLowerCase().includes(q));
+  if(!list.length){el.innerHTML='<div class="empty"><i class="fas fa-eye"></i><p>No visitor logs</p></div>';return;}
+  el.innerHTML=list.slice(0,200).map(v=>`<div class="admin-card"><div class="card-head"><div><h4>${securitySafe(v.email||'Guest')}</h4><p>${v.time?new Date(v.time).toLocaleString():'Time unavailable'}</p></div></div>
+    ${v.ip?`<span class="ip-tag">IP: ${securitySafe(v.ip)}</span>`:''}
+    ${v.referrer?`<p class="threat-tag">Referrer: ${securitySafe(v.referrer)}</p>`:''}
+    <p style="font-size:10px;color:var(--text-muted);margin-top:7px">${v.path?`Page: ${securitySafe(v.path)} · `:''}${v.device?`Device: ${securitySafe(v.device)}`:''}${v.userAgent?` · ${securitySafe(v.userAgent)}`:''}</p>
+  </div>`).join('');
+}
+function exportVisitors(){
+  const data=JSON.stringify(db.visitorLogs||[],null,2);
+  const blob=new Blob([data],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='visitors_'+Date.now()+'.json';a.click();
+  showToast('Exported');
+}
+
+/* ==================== SECURITY ==================== */
+let _lastSecurityLogCount=-1;
+function securitySafe(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderSecurityLogs(){
+  const el=document.getElementById('securityLogsList'); if(!el)return;
+  const all=(db.securityLogs||[]).slice().reverse();
+  const ips=[...new Set(all.map(x=>x.ip).filter(x=>x&&x!=='unknown'&&x!=='admin'))];
+  const since=Date.now()-86400000;
+  const set=(id,val)=>{const n=document.getElementById(id);if(n)n.textContent=String(val);};
+  set('secTotalEvents',all.length);set('secUniqueIps',ips.length);set('secLastDay',all.filter(x=>Number(x.time)>=since).length);set('secVisitors',(db.visitorLogs||[]).length);
+  if(_lastSecurityLogCount>=0 && all.length>_lastSecurityLogCount && CURRENT_ADMIN){showToast('⚠️ New security event received','error');try{playNotificationSound();}catch(e){}}
+  _lastSecurityLogCount=all.length;
+  const q=(document.getElementById('securitySearch')?.value||'').toLowerCase();
+  const list=all.filter(x=>!q||[x.type,x.details,x.ip,x.email,x.referrer,x.path,x.userAgent,x.device].some(v=>String(v||'').toLowerCase().includes(q)));
+  if(!list.length){el.innerHTML='<div class="empty"><i class="fas fa-shield-alt"></i><p>No matching security events</p></div>';return;}
+  el.innerHTML=list.slice(0,200).map(x=>`<div class="admin-card" style="border-left:3px solid var(--neon-red)">
+    <div class="card-head"><div><h4 style="color:var(--neon-red);font-size:12px">${securitySafe(x.type||'SECURITY_EVENT')}</h4><p style="font-size:10px;color:var(--text-muted)">${x.time?new Date(x.time).toLocaleString():'Time unavailable'}</p></div></div>
+    <p style="font-size:11px;margin-top:4px;word-break:break-word">${securitySafe(x.details||'')}</p>
+    <div style="font-size:10px;color:var(--text-muted);line-height:1.7;margin-top:7px;word-break:break-word">
+      ${x.ip?`<div><b>IP:</b> ${securitySafe(x.ip)}</div>`:''}${x.email?`<div><b>Account:</b> ${securitySafe(x.email)}</div>`:''}
+      ${x.path?`<div><b>Page:</b> ${securitySafe(x.path)}</div>`:''}${x.referrer?`<div><b>Referrer:</b> ${securitySafe(x.referrer)}</div>`:''}
+      ${x.device?`<div><b>Device:</b> ${securitySafe(x.device)}</div>`:''}${x.userAgent?`<div><b>Browser / User-Agent:</b> ${securitySafe(x.userAgent)}</div>`:''}
+      ${x.requestedHost?`<div><b>Requested host:</b> ${securitySafe(x.requestedHost)}</div>`:''}${x.source?`<div><b>Detection source:</b> ${securitySafe(x.source)}</div>`:''}
+      ${x.location?`<div><b>Approx. location:</b> ${securitySafe(x.location)}</div>`:''}
+    </div></div>`).join('');
+}
+function clearSecurityLogs(){ if(!confirm('Clear?'))return; db.securityLogs=[]; persist(); renderSecurityLogs(); refreshDashboard(); }
+function saveSecuritySwitch(key,value){db.settings=db.settings||{};db.settings[key]=value;persist();logSecurityEvent('ADMIN_SECURITY_SETTING',key+' set to '+value);}
+function emergencyLockdownNow(){if(!confirm('Emergency lockdown will block the user panel. Continue?'))return;saveSecuritySwitch('emergencyLockdown',true);const c=document.getElementById('secEmergency');if(c)c.checked=true;showToast('Emergency lockdown enabled','error');}
+
+
+/* ==================== TOOLS ==================== */
+function renderTools(){
+  const el = document.getElementById('toolsList');
+  if(!el) return;
+  db.tools = db.tools || [];
+  el.innerHTML = db.tools.map((t, idx) => {
+    const hasUrl = t.url && /^https?:\/\//i.test(t.url);
+    return `
+    <div class="tool-row" style="border-left:3px solid ${hasUrl?'var(--neon-green)':'var(--neon-red)'}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h5 style="font-size:13px;color:var(--neon-blue)"><i class="fas ${t.icon||'fa-code'}"></i> ${t.name}</h5>
+        <label class="switch" style="transform:scale(0.8)">
+          <input type="checkbox" ${t.enabled!==false?'checked':''} onchange="toggleToolEnabled(${idx}, this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <input type="url" id="toolUrl_${idx}" value="${(t.url||'').replace(/"/g,'&quot;')}" placeholder="https://..." style="width:100%;background:#0a0f1c;border:1px solid var(--border-glass);padding:10px;border-radius:8px;color:#fff;font-size:12px;outline:none">
+    </div>`;
+  }).join('');
+}
+function toggleToolEnabled(idx, val){ db.tools[idx].enabled = val; persist(); }
+function saveTools(){
+  db.tools.forEach((t, idx) => {
+    const inp = document.getElementById('toolUrl_'+idx);
+    if(inp){ const raw=(inp.value||'').trim(); const v=raw?normalizeAdminUrl(raw):''; if(raw&&!v){showToast('Invalid URL for '+t.name,'error');return;} t.url=v; }
+  });
+  persist(); renderTools(); showToast('✅ Tools saved!');
+}
+
+/* ==================== TASKS ==================== */
+function saveTask(){
+  const editId=document.getElementById('taskEditId').value.trim();
+  const title=document.getElementById('taskTitle').value.trim();
+  const desc=document.getElementById('taskDesc').value.trim();
+  const type=document.getElementById('taskType').value;
+  const reward=Number(document.getElementById('taskReward').value||5);
+  const url=document.getElementById('taskUrl').value.trim();
+  const timer=Number(document.getElementById('taskTimer').value||15);
+  const limit=Number(document.getElementById('taskLimit').value||1);
+  const icon=document.getElementById('taskIcon').value.trim()||'fa-tasks';
+  const subsOnly=document.getElementById('taskSubsOnly').value==='true';
+  if(!title||!url){showToast('Title & URL required','error');return;}
+  db.tasks=db.tasks||[];
+  if(editId){
+    const idx=db.tasks.findIndex(t=>t.id===editId);
+    if(idx>=0){db.tasks[idx]={...db.tasks[idx],title,desc,type,reward,url,timer,limit,icon,subsOnly,updatedAt:Date.now()};showToast('✅ Updated!');}
+  } else {
+    db.tasks.push({id:'T'+Date.now(), title, desc, type, reward, url, timer, limit, icon, subsOnly, createdAt:Date.now(), active:true});
+    showToast('✅ Created!');
+  }
+  persist();renderTasks();resetTaskForm();
+}
+function resetTaskForm(){
+  ['taskEditId','taskTitle','taskDesc','taskUrl'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  document.getElementById('taskType').value='link';
+  document.getElementById('taskReward').value='5';
+  document.getElementById('taskTimer').value='15';
+  document.getElementById('taskLimit').value='1';
+  document.getElementById('taskIcon').value='fa-tasks';
+  document.getElementById('taskSubsOnly').value='false';
+}
+function editTask(id){
+  const t=(db.tasks||[]).find(x=>x.id===id); if(!t)return;
+  document.getElementById('taskEditId').value=t.id;
+  document.getElementById('taskTitle').value=t.title||'';
+  document.getElementById('taskDesc').value=t.desc||'';
+  document.getElementById('taskType').value=t.type||'link';
+  document.getElementById('taskReward').value=t.reward||5;
+  document.getElementById('taskUrl').value=t.url||'';
+  document.getElementById('taskTimer').value=t.timer||15;
+  document.getElementById('taskLimit').value=t.limit||1;
+  document.getElementById('taskIcon').value=t.icon||'fa-tasks';
+  document.getElementById('taskSubsOnly').value=t.subsOnly?'true':'false';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function renderTasks(){
+  const el=document.getElementById('tasksList');
+  if(!el)return;
+  const list=(db.tasks||[]).slice().reverse();
+  const badge=document.getElementById('taskCountBadge'); if(badge) badge.innerText=list.filter(t=>t.active!==false).length;
+  if(!list.length){el.innerHTML='<div class="empty"><i class="fas fa-tasks"></i><p>No tasks yet</p></div>';return;}
+  el.innerHTML=list.map(t=>`
+    <div class="admin-card" style="border-color:${t.active?'rgba(0,255,136,.4)':'rgba(255,71,87,.3)'}">
+      <div class="card-head"><div>
+        <h4><i class="fas ${t.icon||'fa-tasks'}" style="color:var(--neon-green)"></i> ${t.title}</h4>
+        <p>${t.desc||''}</p>
+        <div style="margin-top:6px">
+          <span class="badge green">₹${t.reward}</span>
+          <span class="badge blue">${t.type}</span>
+          <span class="badge gold">Limit: ${t.limit}/day</span>
+          <span class="badge ${t.active?'green':'red'}">${t.active?'ACTIVE':'INACTIVE'}</span>
+          ${t.subsOnly?'<span class="badge purple">SUBS ONLY</span>':''}
+        </div>
+      </div></div>
+      <div class="btn-row">
+        <button class="btn btn-blue" onclick="editTask('${t.id}')"><i class="fas fa-edit"></i> Edit</button>
+        <button class="btn btn-outline" onclick="toggleTaskActive('${t.id}')"><i class="fas fa-power-off"></i> ${t.active?'Disable':'Enable'}</button>
+        <button class="btn btn-red" onclick="deleteTask('${t.id}')"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>`).join('');
+}
+function toggleTaskActive(id){ const t=(db.tasks||[]).find(x=>x.id===id); if(!t)return; t.active=!t.active; persist(); renderTasks(); }
+function deleteTask(id){ if(!confirm('Delete?'))return; db.tasks=(db.tasks||[]).filter(x=>x.id!==id); persist(); renderTasks(); }
+
+/* ==================== ADS ==================== */
+function toggleAdsSystem(val){db.ads=db.ads||{};db.ads.enabled=val;persist();showToast(val?'Enabled':'Disabled');}
+function saveAdsDuration(val){db.ads=db.ads||{};db.ads.duration=Number(val)||15;persist();}
+function toggleAdsRotate(val){db.ads=db.ads||{};db.ads.rotate=val;persist();}
+function loadAdForEdit(){
+  const slot=Number(document.getElementById('adSlot').value);
+  db.ads=db.ads||{slots:{}};
+  const ad=(db.ads.slots||{})[slot]||{};
+  document.getElementById('adTitle').value=ad.title||'';
+  document.getElementById('adType').value=ad.type||'image';
+  document.getElementById('adMedia').value=ad.media||'';
+  document.getElementById('adClickUrl').value=ad.clickUrl||'';
+  document.getElementById('adReward').value=ad.reward||1;
+  document.getElementById('adActive').value=ad.active===false?'false':'true';
+}
+function saveAd(){
+  const slot=Number(document.getElementById('adSlot').value);
+  const title=document.getElementById('adTitle').value.trim();
+  const type=document.getElementById('adType').value;
+  const media=document.getElementById('adMedia').value.trim();
+  const rawClickUrl=document.getElementById('adClickUrl').value.trim();
+  let clickUrl=rawClickUrl;
+  if(clickUrl && !/^[a-z][a-z0-9+.-]*:\/\//i.test(clickUrl)) clickUrl='https://'+clickUrl;
+  if(clickUrl){try{const parsed=new URL(clickUrl);if(!['http:','https:'].includes(parsed.protocol))throw new Error('bad');clickUrl=parsed.href;}catch(e){showToast('Invalid Visit URL. Use a valid https:// link','error');return;}}
+  const reward=Number(document.getElementById('adReward').value||0);
+  const active=document.getElementById('adActive').value==='true';
+  if(!media){showToast('Media required','error');return;}
+  db.ads=db.ads||{slots:{}}; db.ads.slots=db.ads.slots||{};
+  db.ads.slots[slot]={slot, title:title||('Ad '+slot), type, media, clickUrl, reward, active, updatedAt:Date.now()};
+  persist();renderAds();showToast('✅ Saved!');
+}
+function deleteAd(){
+  const slot=Number(document.getElementById('adSlot').value);
+  if(!confirm('Delete?'))return;
+  db.ads=db.ads||{slots:{}}; if(db.ads.slots) delete db.ads.slots[slot];
+  persist();renderAds();loadAdForEdit();
+}
+function renderAds(){
+  const el=document.getElementById('adsList'); if(!el)return;
+  db.ads=db.ads||{enabled:true,duration:15,rotate:true,slots:{}};
+  document.getElementById('adsEnabled').checked=db.ads.enabled!==false;
+  document.getElementById('adsDuration').value=db.ads.duration||15;
+  document.getElementById('adsRotate').checked=db.ads.rotate!==false;
+  const slots=db.ads.slots||{};
+  let html='';
+  for(let i=1;i<=5;i++){
+    const ad=slots[i];
+    if(ad){
+      html+=`<div class="admin-card" style="border-color:rgba(251,191,36,.4)"><div class="card-head"><div><h4><i class="fas fa-bullhorn" style="color:var(--neon-gold)"></i> Slot ${i}: ${ad.title}</h4><p>${ad.type} | ₹${ad.reward}</p><span class="badge ${ad.active?'green':'red'}">${ad.active?'ACTIVE':'INACTIVE'}</span></div><button class="btn btn-blue" onclick="editAdSlot(${i})"><i class="fas fa-edit"></i></button></div></div>`;
+    } else {
+      html+=`<div class="admin-card" style="border-color:rgba(255,255,255,.1);opacity:.6"><div class="card-head"><div><h4>Slot ${i}</h4><p>Empty</p></div></div></div>`;
+    }
+  }
+  el.innerHTML=html;
+}
+function editAdSlot(slot){ document.getElementById('adSlot').value=slot; loadAdForEdit(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+/* ==================== DEPOSITS ==================== */
+let depositFilter='all';
+function filterDeposits(f){depositFilter=f;renderDeposits();}
+function renderDeposits(){
+  const q=(document.getElementById('depositSearch')?.value||'').toLowerCase();
+  let list=(db.deposits||[]).slice().reverse();
+  if(depositFilter!=='all') list=list.filter(d=>d.status===depositFilter);
+  if(q) list=list.filter(d=>(d.email||'').toLowerCase().includes(q)||(d.txn||'').toLowerCase().includes(q));
+  const el=document.getElementById('depositsList'); if(!el)return;
+  if(!list.length){el.innerHTML='<div class="empty"><i class="fas fa-inbox"></i><p>No requests</p></div>';return;}
+  el.innerHTML=list.map(d=>`
+    <div class="admin-card">
+      <div class="card-head"><div>
+        <h4>${d.currency==='USD'?'$'+Number(d.originalAmount||0).toFixed(2)+' USD':'₹'+d.amount+' INR'} <span class="badge ${d.status==='pending'?'gold':d.status==='approved'?'green':'red'}">${(d.status||'').toUpperCase()}</span></h4>
+        <p>${d.email}</p>
+        <p style="font-size:11px;color:var(--neon-green)">Wallet credit: ₹${Number(d.amount||0).toFixed(2)} INR ${d.currency==='USD'?' • Rate: ₹'+Number(d.exchangeRate||0).toFixed(2)+' / USD':''}</p>
+        <p style="font-size:11px;color:var(--text-muted)">Method: ${d.paymentMethod||'UPI'}</p>
+        <p class="mono" style="color:var(--neon-blue);margin-top:4px">UTR: ${d.txn||'—'}</p>
+      </div></div>
+      ${d.status==='pending'?`<div class="btn-row">
+        <button class="btn btn-green" onclick="approveDeposit(${d.id})"><i class="fas fa-check"></i> Approve</button>
+        <button class="btn btn-red" onclick="rejectDeposit(${d.id})"><i class="fas fa-times"></i> Reject</button>
+        <button class="btn btn-pink" onclick="blockForFakePayment(${d.id})"><i class="fas fa-ban"></i> Block</button>
+      </div>`:`<div class="btn-row"><button class="btn btn-outline" onclick="deleteDeposit(${d.id})"><i class="fas fa-trash"></i></button></div>`}
+    </div>`).join('');
+}
+function blockForFakePayment(depositId){
+  const d=(db.deposits||[]).find(x=>x.id===depositId); if(!d)return;
+  openModal(`
+    <h3 style="color:var(--neon-red)">Block User</h3>
+    <p style="font-size:12px;color:var(--text-muted);margin-bottom:15px">User: <b style="color:#fff">${d.email}</b></p>
+    <div class="form-group"><label>Reason</label><textarea id="blockReason">Fake payment detected.</textarea></div>
+    <div class="form-group"><label>Duration</label>
+      <select id="blockDuration"><option value="permanent">Permanent</option><option value="7">7 Days</option><option value="30">30 Days</option></select>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-red btn-full" onclick="confirmBlockUser(${depositId})">CONFIRM BLOCK</button>
+      <button class="btn btn-outline btn-full" onclick="closeModal()">Cancel</button>
+    </div>
+  `);
+}
+function confirmBlockUser(depositId){
+  const d=(db.deposits||[]).find(x=>x.id===depositId); if(!d)return;
+  const reason=document.getElementById('blockReason').value.trim() || 'Fake payment.';
+  const durationVal=document.getElementById('blockDuration').value;
+  d.status='rejected';
+  const u=(db.users||[]).find(x=>(x.email||'').toLowerCase()===(d.email||'').toLowerCase());
+  if(u){ u.blocked=true;u.blockReason=reason;u.blockedAt=Date.now();u.blockedUntil=durationVal==='permanent'?0:Date.now()+(parseInt(durationVal)*24*60*60*1000); }
+  persist();renderDeposits();renderUsers();closeModal();showToast('User blocked','error');
+}
+function approveDeposit(id){
+  const d=(db.deposits||[]).find(x=>x.id===id); if(!d)return;
+  d.status='approved';
+  const u=(db.users||[]).find(x=>(x.email||'').toLowerCase()===(d.email||'').toLowerCase());
+  if(d.type==='source_purchase'){ showToast('Source approved'); }
+  else { if(u){u.wallet=(Number(u.wallet)||0)+Number(d.amount);} showToast(`₹${Number(d.amount).toFixed(2)} INR credited`); }
+  persist();renderAll();
+}
+function rejectDeposit(id){ const d=(db.deposits||[]).find(x=>x.id===id); if(!d)return; d.status='rejected';persist();renderAll(); }
+function deleteDeposit(id){ db.deposits=(db.deposits||[]).filter(x=>x.id!==id); persist();renderAll(); }
+
+/* ==================== USERS ==================== */
+function renderCreatorVerifications(){
+  const el=document.getElementById('creatorVerificationList'); if(!el)return;
+  const list=(db.users||[]).filter(u=>u.verificationDetails && (u.verificationSubmittedAt||u.profileVerifiedAt)).slice().reverse();
+  if(!list.length){el.innerHTML='<div class="empty"><i class="fas fa-inbox"></i><p>No creator submissions yet</p></div>';return;}
+  const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  el.innerHTML=list.map(u=>{const d=u.verificationDetails||{};return `<div class="admin-card" style="margin:10px 0;border-left:3px solid var(--neon-blue)"><div class="card-head"><div><h4>${safe(d.displayName||u.name||'Creator')} ${u.profileVerified?'<span class="badge green">✓ BLUE TICK</span>':''}</h4><p>${safe(u.email||'')}</p></div></div><div style="font-size:12px;line-height:1.8;color:var(--text-muted)"><div><b>Phone:</b> ${safe(d.phone||'Not provided')}</div><div><b>Telegram:</b> ${safe(d.telegramUrl||'Not provided')}</div><div><b>Channel:</b> ${safe(d.channelUrl||'Not provided')}</div><div><b>Platform:</b> ${safe(d.platform||'—')} · <b>Category:</b> ${safe(d.category||'—')}</div><div><b>Experience:</b> ${safe(d.experience||'—')} · <b>Upload:</b> ${safe(d.frequency||'—')}</div><div><b>Interest:</b> ${safe(d.interest||'—')}</div><div><b>Purpose:</b> ${safe(d.purpose||'—')}</div><div><b>Submitted:</b> ${u.verificationSubmittedAt?new Date(u.verificationSubmittedAt).toLocaleString():'—'}</div></div></div>`;}).join('');
+}
+function renderUsers(){
+  renderCreatorVerifications();
+  const q=(document.getElementById('userSearch')?.value||'').toLowerCase();
+  let list=(db.users||[]).slice().reverse();
+  if(q) list=list.filter(u=>(u.name||'').toLowerCase().includes(q)||(u.email||'').toLowerCase().includes(q));
+  const el=document.getElementById('usersList'); if(!el)return;
+  if(!list.length){el.innerHTML='<div class="empty"><i class="fas fa-users"></i><p>No users</p></div>';return;}
+  const subs=(db.subscription&&db.subscription.userSubs)||[];
+  el.innerHTML=list.map(u=>{
+    const userSub = subs.find(s=>(s.email||'').toLowerCase()===(u.email||'').toLowerCase() && s.status==='active');
+    return `
+    <div class="admin-card" ${u.blocked?'style="border-color:var(--neon-red)"':(userSub?'style="border-color:var(--neon-gold)"':'')}>
+      <div class="card-head"><div>
+        <h4>${u.name} ${userSub?`<span class="badge gold"><i class="fas fa-crown"></i> ${userSub.planName}</span>`:'<span class="badge blue">FREE</span>'}
+          ${u.blocked?'<span class="badge red">BLOCKED</span>':''}
+          ${u.emailVerified?'<span class="badge green">✓ VERIFIED</span>':'<span class="badge red">UNVERIFIED</span>'}
+        </h4>
+        <p>${u.email}</p>
+        <p style="font-size:12px;margin-top:6px">Wallet: <strong style="color:var(--neon-gold)">₹${u.wallet||0}</strong></p>
+        ${u.lastIp?`<span class="ip-tag">IP: ${u.lastIp}</span>`:''}
+      </div></div>
+      <div class="btn-row">
+        <button class="btn btn-green" onclick="editUserWallet('${u.id}')"><i class="fas fa-wallet"></i></button>
+        ${u.blocked?`<button class="btn btn-blue" onclick="unblockUser('${u.id}')"><i class="fas fa-unlock"></i></button>`:`<button class="btn btn-red" onclick="blockUserManually('${u.id}')"><i class="fas fa-ban"></i></button>`}
+        <button class="btn btn-outline" onclick="deleteUser('${u.id}')"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function blockUserManually(id){
+  const u=(db.users||[]).find(x=>x.id===id); if(!u)return;
+  openModal(`<h3>Block User</h3><p style="font-size:12px;margin-bottom:15px">${u.email}</p>
+    <div class="form-group"><label>Reason</label><textarea id="blockReason2">Rule violation.</textarea></div>
+    <div class="form-group"><label>Duration</label><select id="blockDuration2"><option value="permanent">Permanent</option><option value="7">7 Days</option><option value="30">30 Days</option></select></div>
+    <div class="btn-row"><button class="btn btn-red btn-full" onclick="confirmBlockUserManual('${id}')">BLOCK</button><button class="btn btn-outline btn-full" onclick="closeModal()">Cancel</button></div>`);
+}
+function confirmBlockUserManual(id){
+  const u=(db.users||[]).find(x=>x.id===id); if(!u)return;
+  const reason=document.getElementById('blockReason2').value.trim();
+  const dur=document.getElementById('blockDuration2').value;
+  u.blocked=true;u.blockReason=reason;u.blockedAt=Date.now();
+  u.blockedUntil=dur==='permanent'?0:Date.now()+(parseInt(dur)*24*60*60*1000);
+  persist();renderUsers();closeModal();
+}
+function unblockUser(id){ const u=(db.users||[]).find(x=>x.id===id); if(!u)return; u.blocked=false;u.blockReason='';u.blockedUntil=0; persist();renderUsers(); }
+function editUserWallet(id){
+  const u=(db.users||[]).find(x=>x.id===id); if(!u)return;
+  openModal(`<h3>Edit Wallet</h3><div class="form-group"><label>Balance (₹)</label><input type="number" id="mWallet" value="${u.wallet||0}"></div>
+    <div class="btn-row"><button class="btn btn-green btn-full" onclick="saveUserWallet('${id}')">Save</button><button class="btn btn-outline btn-full" onclick="closeModal()">Cancel</button></div>`);
+}
+function saveUserWallet(id){ const u=(db.users||[]).find(x=>x.id===id); if(!u)return; u.wallet=Number(document.getElementById('mWallet').value||0); persist();closeModal();renderUsers(); }
+function deleteUser(id){ if(!confirm('Delete?'))return; db.users=(db.users||[]).filter(x=>x.id!==id);persist();renderUsers(); }
+
+/* ==================== ORDERS ==================== */
+function renderOrders(){
+  const el=document.getElementById('ordersList'); if(!el)return;
+  const q=(document.getElementById('orderSearch')?.value||'').toLowerCase();
+  let list=(db.orders||[]).slice().reverse();
+  if(q) list=list.filter(o=>(o.code||'').toLowerCase().includes(q)||(o.email||'').toLowerCase().includes(q));
+  if(!list.length){el.innerHTML='<div class="empty"><i class="fas fa-shopping-bag"></i><p>No orders</p></div>';return;}
+  el.innerHTML=list.map(o=>`
+    <div class="admin-card">
+      <div class="card-head"><div>
+        <h4>${o.item} <span class="badge ${o.status==='delivered'?'green':'gold'}">${(o.status||'').toUpperCase()}</span></h4>
+        <p>${o.email}</p>
+        <p class="mono" style="color:var(--neon-blue)">Code: ${o.code}</p>
+      </div></div>
+      <div class="btn-row">
+        <button class="btn btn-green" onclick="deliverOrder('${o.code}')"><i class="fas fa-check"></i> Deliver</button>
+        <button class="btn btn-red" onclick="deleteOrder('${o.code}')"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>`).join('');
+}
+function openCreateOrder(){
+  openModal(`<h3>Create Order</h3>
+    <div class="form-group"><label>Email</label><input type="text" id="oEmail"></div>
+    <div class="form-group"><label>Item</label><input type="text" id="oItem"></div>
+    <div class="form-group"><label>Amount</label><input type="number" id="oAmount" value="0"></div>
+    <button class="btn btn-green btn-full" onclick="createOrder()">Create</button>`);
+}
+function createOrder(){
+  const email=document.getElementById('oEmail').value.trim();
+  const item=document.getElementById('oItem').value.trim();
+  const amount=Number(document.getElementById('oAmount').value||0);
+  if(!email||!item){showToast('Fill fields','error');return;}
+  const code='ORDER-'+Math.random().toString(36).slice(2,8).toUpperCase();
+  db.orders=db.orders||[];
+  db.orders.push({code,email,item,amount,status:'pending',time:Date.now()});
+  persist();closeModal();renderOrders();showToast('Order: '+code);
+}
+function deliverOrder(code){ const o=(db.orders||[]).find(x=>x.code===code); if(!o)return; o.status='delivered';persist();renderOrders(); }
+function deleteOrder(code){ db.orders=(db.orders||[]).filter(x=>x.code!==code);persist();renderOrders(); }
+
+/* ==================== PAYMENT MODES ==================== */
+function selectPaymentMode(mode){
+  document.querySelectorAll('[data-mode]').forEach(t=>{t.className=t.dataset.mode===mode?'btn btn-green':'btn btn-outline';});
+  const desc=document.getElementById('modeDesc');
+  if(desc){
+    if(mode==='manual') desc.innerHTML='<b>Manual:</b> User UTR → Admin approve';
+    else if(mode==='auto_upi') desc.innerHTML='<b>Auto UPI:</b> API verify';
+    else if(mode==='auto_razorpay') desc.innerHTML='<b>Razorpay:</b> Auto pay';
+    else desc.innerHTML='<b>Both</b>';
+  }
+  const rc=document.getElementById('razorpayCard'); if(rc) rc.style.display=(mode==='auto_razorpay'||mode==='both')?'block':'none';
+  if(CURRENT_ADMIN && db && db.settings){db.settings.paymentMode=mode;persist();}
+}
+
+/* ==================== CONTENT ==================== */
+function renderContentConfig(){
+  const cfg=db.config||{};
+  const set=(id,val)=>{const e=document.getElementById(id); if(e) e.value=val;};
+  set('cfgBrand',cfg.brand||''); set('cfgYoutube',cfg.youtube||''); set('cfgCopyright',cfg.copyright||''); set('cfgLoginLogo',cfg.loginLogo||'');
+  set('cfgLinkFb',cfg.linkFb||''); set('cfgLinkIg',cfg.linkIg||''); set('cfgLinkYt',cfg.linkYt||''); set('cfgTelegram',cfg.telegram||'');
+  set('cfgLinkWa',cfg.linkWa||''); set('cfgLinkMail',cfg.linkMail||'');
+  set('cfgMod1Title',cfg.mod1Title||''); set('cfgMod1Icon',cfg.mod1Icon||''); set('cfgMod1Url',cfg.mod1Url||'');
+  set('cfgMod2Title',cfg.mod2Title||''); set('cfgMod2Icon',cfg.mod2Icon||''); set('cfgMod2Url',cfg.mod2Url||'');
+  set('cfgMod3Title',cfg.mod3Title||''); set('cfgMod3Icon',cfg.mod3Icon||''); set('cfgMod3Url',cfg.mod3Url||'');
+  set('cfgMod4Title',cfg.mod4Title||''); set('cfgMod4Icon',cfg.mod4Icon||''); set('cfgMod4Url',cfg.mod4Url||'');
+  set('cfgMod5Title',cfg.mod5Title||''); set('cfgMod5Icon',cfg.mod5Icon||''); set('cfgMod5Url',cfg.mod5Url||'');
+  set('cfgNoticeText',cfg.noticeText||''); set('cfgNoticeLink',cfg.noticeLink||'');
+  set('cfgBannerImg',cfg.bannerImg||''); set('cfgBannerLink',cfg.bannerLink||'');
+  set('cfgLiveBotLink',cfg.liveBotLink||'');
+  const lb=document.getElementById('cfgLiveBotEnabled'); if(lb) lb.value=cfg.liveBotEnabled!==false?'true':'false';
+  previewBannerImage(); renderUnifiedPaymentSettings();
+}
+function previewBannerImage(){ const url=document.getElementById('cfgBannerImg').value.trim(); const img=document.getElementById('bannerPreviewImg'); if(!img)return; if(url){img.src=url;img.style.display='block';}else{img.style.display='none';} }
+function updateQrPreview(){
+  const qrImg=document.getElementById('qrPreviewImg'); if(!qrImg)return;
+  const custom=document.getElementById('cfgQrImageUrl').value.trim();
+  const upi=document.getElementById('cfgUpi').value.trim();
+  if(custom) qrImg.src=custom;
+  else if(upi){const qrData=`upi://pay?pa=${encodeURIComponent(upi)}&pn=DRETAIN&cu=INR`; qrImg.src=`https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(qrData)}`;}
+}
+function saveContent(){ db.config=db.config||{}; db.config.brand=document.getElementById('cfgBrand').value; db.config.youtube=document.getElementById('cfgYoutube').value; db.config.copyright=document.getElementById('cfgCopyright').value; db.config.loginLogo=document.getElementById('cfgLoginLogo').value; persist(); showToast('Saved'); }
+function normalizeAdminUrl(value){
+  const raw=String(value||'').trim();if(!raw)return '';
+  const candidate=/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)?raw:'https://'+raw;
+  try{const u=new URL(candidate);return ['http:','https:'].includes(u.protocol)?u.href:'';}catch(e){return '';}
+}
+function saveTopAdConfig(){
+  db.config=db.config||{};
+  const nr=document.getElementById('cfgNoticeLink').value.trim(),br=document.getElementById('cfgBannerLink').value.trim();
+  const nl=normalizeAdminUrl(nr),bl=normalizeAdminUrl(br);
+  if(nr&&!nl){showToast('Invalid notice link URL','error');return;}
+  if(br&&!bl){showToast('Invalid banner link URL','error');return;}
+  db.config.noticeText=document.getElementById('cfgNoticeText').value.trim();
+  db.config.noticeLink=nl;db.config.bannerImg=document.getElementById('cfgBannerImg').value.trim();db.config.bannerLink=bl;
+  persist();showToast('Ad links saved successfully');
+}
+function renderUnifiedPaymentSettings(){
+  const c=db.config||{}; const set=(id,v)=>{const e=document.getElementById(id);if(e)e.value=v;};
+  set('payIndiaEnabled',String(c.indiaPaymentsEnabled!==false));set('payIndiaUpi',c.upi||'');set('payIndiaName',c.upiPayeeName||'');
+  set('payGpayNumber',c.gpayNumber||'');set('payPhonepeNumber',c.phonepeNumber||'');set('payPaytmNumber',c.paytmNumber||'');
+  set('payIndiaQr',c.qrImageUrl||'');set('payIndiaMin',c.minDeposit||50);set('payTimer',c.paymentTimerMinutes||10);
+  set('payUsdEnabled',String(c.usdPaymentsEnabled===true));set('payUsdProvider',c.usdProvider||'');set('payUsdLink',c.usdPaymentLink||'');
+  set('payUsdRate',c.usdToInrRate||'');set('payUsdMin',c.minUsdDeposit||1);
+  set('cfgRzpKeyId',c.rzpKeyId||'');set('cfgRzpKeySecret',ADMIN_SECRETS.rzpKeySecret||c.rzpKeySecret||'');
+  const currentMode=(db.settings&&db.settings.paymentMode)||'manual';
+  document.querySelectorAll('[data-mode]').forEach(b=>{b.className=b.dataset.mode===currentMode?'btn btn-green':'btn btn-outline';});
+  const modeDesc=document.getElementById('modeDesc');if(modeDesc){modeDesc.innerHTML=currentMode==='manual'?'<b>Manual:</b> User UTR → Admin approve':currentMode==='auto_upi'?'<b>Auto UPI:</b> API verification mode selected':currentMode==='auto_razorpay'?'<b>Razorpay:</b> Gateway mode selected':'<b>Both:</b> Manual and gateway modes selected';}
+  const rzpCard=document.getElementById('razorpayCard');if(rzpCard)rzpCard.style.display=(currentMode==='auto_razorpay'||currentMode==='both')?'block':'none';
+  const img=document.getElementById('payIndiaQrPreview');if(img){if(c.qrImageUrl){img.src=c.qrImageUrl;img.style.display='block';}else if(c.upi){const q=`upi://pay?pa=${encodeURIComponent(c.upi)}&pn=${encodeURIComponent(c.upiPayeeName||'DRETAIN C')}&cu=INR`;img.src=`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(q)}`;img.style.display='block';}else img.style.display='none';}
+}
+async function fetchUsdRate(){
+  const status=document.getElementById('usdRateStatus');if(status)status.textContent='Fetching latest reference rate…';
+  try{const r=await fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'});if(!r.ok)throw new Error('Rate service unavailable');const j=await r.json();const rate=Number(j?.rates?.INR);if(!Number.isFinite(rate)||rate<=0)throw new Error('INR rate not found');document.getElementById('payUsdRate').value=rate.toFixed(2);if(status)status.textContent=`Reference rate loaded: 1 USD = ₹${rate.toFixed(2)}. Save settings to publish it.`;}
+  catch(e){if(status)status.textContent='Could not fetch live rate. Enter the current rate manually.';showToast('Live rate unavailable','error');}
+}
+async function saveUnifiedPaymentSettings(){
+  db.config=db.config||{};const c=db.config;
+  const upi=document.getElementById('payIndiaUpi').value.trim(),qr=document.getElementById('payIndiaQr').value.trim();
+  const rate=Number(document.getElementById('payUsdRate').value||0),minINR=Number(document.getElementById('payIndiaMin').value||50),minUSD=Number(document.getElementById('payUsdMin').value||1);
+  if(qr&&!/^https:\/\//i.test(qr)){showToast('QR image URL must start with https://','error');return;}
+  if(document.getElementById('payUsdEnabled').value==='true'&&(!rate||rate<=0)){showToast('USD deposits ke liye valid USD → INR rate set karein','error');return;}
+  const usdLink=document.getElementById('payUsdLink').value.trim();
+  if(document.getElementById('payUsdEnabled').value==='true'&&!usdLink){showToast('USD payment URL add karein','error');return;}
+  if(usdLink&&!/^https:\/\//i.test(usdLink)){showToast('USD payment URL must start with https://','error');return;}
+  c.indiaPaymentsEnabled=document.getElementById('payIndiaEnabled').value==='true';c.upi=upi;c.upiPayeeName=document.getElementById('payIndiaName').value.trim();
+  c.gpayNumber=document.getElementById('payGpayNumber').value.trim();c.phonepeNumber=document.getElementById('payPhonepeNumber').value.trim();c.paytmNumber=document.getElementById('payPaytmNumber').value.trim();
+  c.qrImageUrl=qr;c.minDeposit=Math.max(1,minINR);c.paymentTimerMinutes=Math.max(1,Math.min(60,Number(document.getElementById('payTimer').value)||10));
+  c.usdPaymentsEnabled=document.getElementById('payUsdEnabled').value==='true';c.usdProvider=document.getElementById('payUsdProvider').value.trim();c.usdPaymentLink=document.getElementById('payUsdLink').value.trim();c.usdToInrRate=rate;c.minUsdDeposit=Math.max(.01,minUSD);
+  const ok=await persist();if(ok){renderUnifiedPaymentSettings();showToast('Indian and USD payment settings saved');}
+}
+function saveLiveBot(){ db.config=db.config||{}; db.config.liveBotLink=document.getElementById('cfgLiveBotLink').value.trim(); db.config.liveBotEnabled=document.getElementById('cfgLiveBotEnabled').value==='true'; persist(); showToast('Saved'); }
+function saveMods(){
+  db.config=db.config||{};
+  for(let i=1;i<=5;i++){
+    db.config['mod'+i+'Title']=document.getElementById('cfgMod'+i+'Title').value.trim();
+    db.config['mod'+i+'Icon']=document.getElementById('cfgMod'+i+'Icon').value.trim();
+    db.config['mod'+i+'Url']=document.getElementById('cfgMod'+i+'Url').value.trim();
+  }
+  persist(); showToast('Mods saved');
+}
+function saveSocial(){
+  db.config=db.config||{};
+  const fields={linkFb:'cfgLinkFb',linkIg:'cfgLinkIg',linkYt:'cfgLinkYt',telegram:'cfgTelegram'};
+  for(const [key,id] of Object.entries(fields)){const raw=document.getElementById(id).value.trim();const val=normalizeAdminUrl(raw);if(raw&&!val){showToast('Invalid '+key+' URL','error');return;}db.config[key]=val;}
+  let wa=document.getElementById('cfgLinkWa').value.trim();
+  if(wa&&!/^(https?:\/\/|whatsapp:\/\/)/i.test(wa)){const digits=wa.replace(/\D/g,'');if(digits.length<10){showToast('WhatsApp number/link invalid','error');return;}wa='https://wa.me/'+digits;}
+  else if(wa)wa=normalizeAdminUrl(wa);
+  if(document.getElementById('cfgLinkWa').value.trim()&&!wa){showToast('Invalid WhatsApp link','error');return;}
+  db.config.linkWa=wa;db.config.linkMail=document.getElementById('cfgLinkMail').value.trim();
+  persist(); showToast('Social links saved');
+}
+async function saveRazorpay(){
+  db.config=db.config||{};db.config.rzpKeyId=document.getElementById('cfgRzpKeyId').value.trim();delete db.config.rzpKeySecret;
+  const secret=document.getElementById('cfgRzpKeySecret').value.trim();
+  try{await fbDb.collection('adminSecrets').doc('razorpay').set({rzpKeySecret:secret},{merge:true});ADMIN_SECRETS.rzpKeySecret=secret;}
+  catch(e){showToast('Secret key save fail: '+(e.code||e.message),'error');return;}
+  persist();showToast('Saved');
+}
+
+/* ==================== SUBSCRIPTION ==================== */
+function saveSubSetting(key,val){ db.subscription=db.subscription||{}; db.subscription[key]=val; persist(); showToast('Saved'); }
+function saveSubPlan(){
+  const editId=document.getElementById('subPlanEditId').value.trim();
+  const name=document.getElementById('subPlanName').value.trim();
+  const desc=document.getElementById('subPlanDesc').value.trim();
+  const tier=document.getElementById('subPlanTier').value;
+  const price=Number(document.getElementById('subPlanPrice').value||0);
+  const oldPrice=Number(document.getElementById('subPlanOldPrice').value||0);
+  const days=Number(document.getElementById('subPlanDays').value||30);
+  const features=document.getElementById('subPlanFeatures').value.split(',').map(f=>f.trim()).filter(f=>f);
+  const active=document.getElementById('subPlanActive').value==='true';
+  if(!name||price<=0){showToast('Name & price required','error');return;}
+  db.subscription=db.subscription||{}; db.subscription.plans=db.subscription.plans||[];
+  if(editId){
+    const idx=db.subscription.plans.findIndex(p=>p.id===editId);
+    if(idx>=0){db.subscription.plans[idx]={id:editId,name,desc,tier,price,oldPrice,days,features,active};showToast('Updated');}
+  } else {
+    db.subscription.plans.push({id:'SUB'+Date.now(),name,desc,tier,price,oldPrice,days,features,active});showToast('Created');
+  }
+  persist();renderSubPlans();resetSubPlanForm();
+}
+function resetSubPlanForm(){ ['subPlanEditId','subPlanName','subPlanDesc','subPlanFeatures'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';}); document.getElementById('subPlanTier').value='gold'; document.getElementById('subPlanPrice').value='199'; document.getElementById('subPlanOldPrice').value='499'; document.getElementById('subPlanDays').value='30'; document.getElementById('subPlanActive').value='true'; }
+function editSubPlan(id){
+  const p=(db.subscription.plans||[]).find(x=>x.id===id); if(!p)return;
+  document.getElementById('subPlanEditId').value=p.id;
+  document.getElementById('subPlanName').value=p.name||'';
+  document.getElementById('subPlanDesc').value=p.desc||'';
+  document.getElementById('subPlanTier').value=p.tier||'gold';
+  document.getElementById('subPlanPrice').value=p.price||0;
+  document.getElementById('subPlanOldPrice').value=p.oldPrice||0;
+  document.getElementById('subPlanDays').value=p.days||30;
+  document.getElementById('subPlanFeatures').value=(p.features||[]).join(', ');
+  document.getElementById('subPlanActive').value=p.active===false?'false':'true';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function toggleSubPlan(id){ const p=(db.subscription.plans||[]).find(x=>x.id===id); if(!p)return; p.active=!p.active; persist(); renderSubPlans(); }
+function deleteSubPlan(id){ if(!confirm('Delete?'))return; db.subscription.plans=(db.subscription.plans||[]).filter(p=>p.id!==id); persist(); renderSubPlans(); }
+
+function renderSubPayments(){
+  const el=document.getElementById('subPaymentsList'); if(!el)return;
+  if(!db.subscription) db.subscription = {payments:[], userSubs:[], plans:[]};
+  if(!db.subscription.payments) db.subscription.payments = [];
+  const payments = db.subscription.payments.slice().reverse();
+  const pendingCount = payments.filter(p=>p.status==='pending').length;
+  if(lastPaymentCount >= 0 && pendingCount > lastPaymentCount && CURRENT_ADMIN){
+    showToast(`🔔 ${pendingCount - lastPaymentCount} naya payment aaya!`);
+    try{ playNotificationSound(); }catch(e){}
+  }
+  lastPaymentCount = pendingCount;
+  if(!payments.length){ el.innerHTML='<div class="empty"><i class="fas fa-inbox"></i><p>No payments yet</p></div>'; return; }
+  el.innerHTML=payments.map(p=>`
+    <div class="admin-card" style="border-color:${p.status==='pending'?'var(--neon-gold)':'var(--border-glass)'};${p.status==='pending'?'box-shadow:0 0 20px rgba(251,191,36,0.3)':''}">
+      <div class="card-head"><div>
+        <h4>₹${p.amount} <span class="badge ${p.status==='pending'?'gold':p.status==='approved'?'green':'red'}">${(p.status||'').toUpperCase()}</span>
+          ${p.status==='pending'?'<span class="badge red" style="animation:pulseBan 1.5s infinite">🔔 NEW</span>':''}
+        </h4>
+        <p>${p.email}</p>
+        <p style="font-size:11px;color:var(--neon-gold)">Plan: ${p.planName||'—'}</p>
+        <p class="mono" style="color:var(--neon-blue)">UTR: ${p.txn||'—'}</p>
+        <p style="font-size:10px;color:var(--text-muted);margin-top:4px">${new Date(p.time).toLocaleString()}</p>
+      </div></div>
+      ${p.status==='pending'?`<div class="btn-row">
+        <button class="btn btn-green" onclick="approveSubPayment('${p.id}')"><i class="fas fa-check"></i> Approve</button>
+        <button class="btn btn-red" onclick="rejectSubPayment('${p.id}')"><i class="fas fa-times"></i> Reject</button>
+      </div>`:''}
+    </div>`).join('');
+}
+
+function renderSubPlans(){
+  const el=document.getElementById('subPlansList'); if(!el)return;
+  db.subscription=db.subscription||{plans:[]};
+  const plans=db.subscription.plans||[];
+  document.getElementById('subEnabled').checked=db.subscription.enabled!==false;
+  document.getElementById('subVerifyReq').checked=db.subscription.requireVerify!==false;
+  document.getElementById('subAutoRenew').checked=db.subscription.autoRenew===true;
+  document.getElementById('subGraceDays').value=db.subscription.graceDays||0;
+  document.getElementById('subMinPrice').value=db.subscription.minPrice||49;
+  const badge=document.getElementById('subPlanCountBadge'); if(badge) badge.innerText=plans.filter(p=>p.active!==false).length;
+  const emoji={silver:'🥈',gold:'🥇',platinum:'💎'};
+  const color={silver:'#c0c0c0',gold:'#fbbf24',platinum:'#b83dff'};
+  if(!plans.length){el.innerHTML='<div class="empty"><i class="fas fa-crown"></i><p>No plans</p></div>';}
+  else {
+    el.innerHTML=plans.slice().reverse().map(p=>`
+      <div class="admin-card" style="border-color:${p.active?color[p.tier]||'var(--neon-gold)':'rgba(255,71,87,.3)'}">
+        <div class="card-head"><div>
+          <h4>${emoji[p.tier]||'👑'} ${p.name} <span class="badge ${p.active?'green':'red'}">${p.active?'ACTIVE':'INACTIVE'}</span></h4>
+          <p>${p.desc||''}</p>
+          <div style="margin-top:6px"><span class="badge gold">₹${p.price}</span><span class="badge green">${p.days} days</span></div>
+          ${(p.features||[]).length?`<div style="margin-top:6px">${p.features.map(f=>`<span class="badge blue">${f}</span>`).join('')}</div>`:''}
+        </div></div>
+        <div class="btn-row">
+          <button class="btn btn-blue" onclick="editSubPlan('${p.id}')"><i class="fas fa-edit"></i></button>
+          <button class="btn btn-outline" onclick="toggleSubPlan('${p.id}')"><i class="fas fa-power-off"></i></button>
+          <button class="btn btn-red" onclick="deleteSubPlan('${p.id}')"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>`).join('');
+  }
+  renderSubPayments();
+  renderActiveSubs();
+}
+
+function renderActiveSubs(){
+  const el=document.getElementById('activeSubsList'); if(!el)return;
+  const subs=(db.subscription.userSubs||[]).filter(s=>s.status==='active');
+  const badgeEl = document.getElementById('activeSubsBadge');
+  if(badgeEl) badgeEl.innerText=subs.length;
+  if(!subs.length){el.innerHTML='<div class="empty"><i class="fas fa-users"></i><p>No active subs</p></div>';return;}
+  el.innerHTML=subs.map(s=>{
+    const daysLeft=Math.ceil((s.expiresAt-Date.now())/(24*60*60*1000));
+    return `<div class="admin-card" style="border-left:3px solid var(--neon-gold)">
+      <div style="display:flex;justify-content:space-between;gap:10px">
+        <div><h4>${s.email}</h4><p style="font-size:11px">Plan: ${s.planName}</p></div>
+        <div><span class="badge ${daysLeft>0?'green':'red'}">${daysLeft>0?daysLeft+' days':'EXPIRED'}</span></div>
+      </div>
+      <div class="btn-row" style="margin-top:10px"><button class="btn btn-red" onclick="cancelSub('${s.id}')"><i class="fas fa-times"></i> Cancel</button></div>
+    </div>`;
+  }).join('');
+}
+
+function approveSubPayment(id){
+  const p=(db.subscription.payments||[]).find(x=>x.id===id); if(!p)return;
+  p.status='approved';
+  const plan=(db.subscription.plans||[]).find(pl=>pl.id===p.planId) || {name:p.planName,days:30,tier:'gold'};
+  db.subscription.userSubs=db.subscription.userSubs||[];
+  const existing=db.subscription.userSubs.find(s=>(s.email||'').toLowerCase()===(p.email||'').toLowerCase() && s.status==='active');
+  if(existing){ existing.expiresAt=Math.max(existing.expiresAt,Date.now())+(plan.days*24*60*60*1000); existing.planName=plan.name; existing.tier=plan.tier||'gold'; }
+  else { db.subscription.userSubs.push({id:'SUBS'+Date.now(),email:p.email,planId:plan.id,planName:plan.name,tier:plan.tier||'gold',startedAt:Date.now(),expiresAt:Date.now()+(plan.days*24*60*60*1000),status:'active'}); }
+  persist(); renderSubPlans(); showToast('✅ Subscription activated!');
+}
+function rejectSubPayment(id){ const p=(db.subscription.payments||[]).find(x=>x.id===id); if(!p)return; p.status='rejected'; persist(); renderSubPlans(); showToast('❌ Rejected','error'); }
+function cancelSub(id){ if(!confirm('Cancel?'))return; const s=(db.subscription.userSubs||[]).find(x=>x.id===id); if(!s)return; s.status='cancelled'; persist(); renderSubPlans(); }
+
+/* ==================== PREMIUM ==================== */
+function savePremiumSetting(section, key, val){
+  db.premium=db.premium||{};db.premium[section]=db.premium[section]||{};
+  if(section==='mysterybox'&&(key==='minPrize'||key==='maxPrize')){
+    val=Math.max(0,Math.floor(Number(val)||0));
+    const other=key==='minPrize'?'maxPrize':'minPrize';
+    if(key==='minPrize'&&val>Number(db.premium[section].maxPrize??500)){showToast('Minimum prize cannot exceed maximum prize','error');renderPremium();return;}
+    if(key==='maxPrize'&&val<Number(db.premium[section].minPrize??5)){showToast('Maximum prize cannot be below minimum prize','error');renderPremium();return;}
+  }
+  db.premium[section][key]=val;persist();showToast('Saved');
+}
+
+function renderPremium(){
+  db.premium=db.premium||{};
+  const setChk=(id,val)=>{const e=document.getElementById(id);if(e)e.checked=val!==false;};
+  const setVal=(id,val)=>{const e=document.getElementById(id);if(e)e.value=val;};
+  const vault=db.premium.vault||{enabled:true,silverLimit:5,goldLimit:50};
+  setChk('vaultEnabled',vault.enabled); setVal('vaultSilverLimit',vault.silverLimit||5); setVal('vaultGoldLimit',vault.goldLimit||50);
+  const themes=db.premium.themes||{enabled:true,freeUse:false};
+  setChk('themesEnabled',themes.enabled); const tfu=document.getElementById('themesFreeUse'); if(tfu)tfu.checked=themes.freeUse===true;
+  const ai=db.premium.aiassistant||{enabled:true,dailyLimit:20};
+  setChk('aiEnabled',ai.enabled); setVal('aiDailyLimit',ai.dailyLimit||20);
+  const idc=db.premium.idcard||{enabled:true}; setChk('idcardEnabled',idc.enabled);
+  const spin=db.premium.spinwheel||{enabled:true,minReward:1,maxReward:50,dailyLimit:1};
+  setChk('spinEnabled',spin.enabled); setVal('spinMin',spin.minReward||1); setVal('spinMax',spin.maxReward||50); setVal('spinDaily',spin.dailyLimit||1);
+  const ref=db.premium.referral||{enabled:true,baseReward:10,subscriberMultiplier:2};
+  setChk('refEnabled',ref.enabled); setVal('refBase',ref.baseReward||10); setVal('refMulti',ref.subscriberMultiplier||2);
+  const alerts=db.premium.customalerts||{enabled:true}; setChk('alertsEnabled',alerts.enabled);
+  const lb=db.premium.leaderboard||{enabled:true}; setChk('lbEnabled',lb.enabled);
+  const urlShort=db.premium.urlshortener||{enabled:true,dailyLimit:50};
+  setChk('urlShortEnabled',urlShort.enabled); setVal('urlShortLimit',urlShort.dailyLimit||50);
+  const community=db.premium.community||{enabled:true,name:'DRETAIN C Premium Community',url:''}; setChk('communityEnabled',community.enabled); setVal('communityName',community.name||'DRETAIN C Premium Community'); setVal('communityUrl',community.url||'');
+  const screenshot=db.premium.screenshotbeautifier||{enabled:true}; setChk('screenshotEnabled',screenshot.enabled);
+  const anonmsg=db.premium.anonymousmsg||{enabled:true}; setChk('anonmsgEnabled',anonmsg.enabled);
+  const pwgen=db.premium.passwordgen||{enabled:true}; setChk('pwgenEnabled',pwgen.enabled);
+  const cloudclip=db.premium.cloudclipboard||{enabled:true,silverLimit:10,goldLimit:100};
+  setChk('cloudclipEnabled',cloudclip.enabled); setVal('cloudclipSilver',cloudclip.silverLimit||10); setVal('cloudclipGold',cloudclip.goldLimit||100);
+  const rating=db.premium.rating||{enabled:true,public:true,minDays:1,multiple:false};
+  setChk('ratingEnabled',rating.enabled); setChk('ratingPublic',rating.public); setChk('ratingMultiple',rating.multiple);
+  const scratch=db.premium.scratchcard||{enabled:true,minReward:1,maxReward:100,dailyLimit:1};
+  setChk('scratchEnabled',scratch.enabled); setVal('scratchMin',scratch.minReward||1); setVal('scratchMax',scratch.maxReward||100); setVal('scratchDaily',scratch.dailyLimit||1);
+  const streak=db.premium.streak||{enabled:true,day7Bonus:50,dailyReward:5};
+  setChk('streakEnabled',streak.enabled); setVal('streakBonus',streak.day7Bonus||50); setVal('streakDaily',streak.dailyReward||5);
+  const mystery=db.premium.mysterybox||{enabled:true,minPrize:5,maxPrize:500};
+  setChk('mysteryEnabled',mystery.enabled); setVal('mysteryMin',mystery.minPrize||5); setVal('mysteryMax',mystery.maxPrize||500);
+  const academy=db.premium.cyberacademy||{enabled:true,lessons:[]}; setChk('academyEnabled',academy.enabled);
+  renderLessonsList();
+  renderMysteryClaims();
+}
+function renderMysteryClaims(){
+  const el=document.getElementById('mysteryClaimsList');if(!el)return;
+  const claims=((((db||{}).premium||{}).mysterybox||{}).boxes||[]).slice().sort((a,b)=>(Number(b.time)||0)-(Number(a.time)||0));
+  if(!claims.length){el.innerHTML='<div class="empty"><p>No Mystery Box claims yet</p></div>';return;}
+  el.innerHTML=claims.slice(0,100).map(c=>`<div class="admin-card" style="padding:10px;margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${escapeAdminTool(c.email||'Unknown user')}</b><b style="color:var(--neon-gold)">₹${Number(c.prize)||0}</b></div><p style="font-size:10px;color:var(--text-muted);margin-top:5px">${c.time?new Date(c.time).toLocaleString():'—'} • ${escapeAdminTool(c.id||'')}</p></div>`).join('');
+}
+
+function addLesson(){
+  const title=document.getElementById('lessonTitle').value.trim();
+  const content=document.getElementById('lessonContent').value.trim();
+  const video=document.getElementById('lessonVideo').value.trim();
+  if(!title||!content){showToast('Title & content required','error');return;}
+  db.premium=db.premium||{}; db.premium.cyberacademy=db.premium.cyberacademy||{enabled:true,lessons:[]};
+  db.premium.cyberacademy.lessons.push({id:'L'+Date.now(),title,content,video,createdAt:Date.now()});
+  persist(); renderLessonsList();
+  ['lessonTitle','lessonContent','lessonVideo'].forEach(id=>document.getElementById(id).value='');
+  showToast('✅ Lesson added!');
+}
+function renderLessonsList(){
+  const el=document.getElementById('lessonsList'); if(!el)return;
+  const lessons=(db.premium&&db.premium.cyberacademy&&db.premium.cyberacademy.lessons)||[];
+  if(!lessons.length){el.innerHTML='<p style="font-size:11px;color:var(--text-muted)">No lessons yet</p>';return;}
+  el.innerHTML=lessons.map(l=>`<div style="background:#000;border:1px solid var(--border-glass);border-radius:10px;padding:10px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center"><div><b style="font-size:12px">${l.title}</b><p style="font-size:10px;color:var(--text-muted)">${l.content.slice(0,50)}...</p></div><button class="btn btn-red" style="padding:5px 10px;font-size:10px" onclick="deleteLesson('${l.id}')"><i class="fas fa-trash"></i></button></div></div>`).join('');
+}
+function deleteLesson(id){
+  if(!confirm('Delete lesson?'))return;
+  db.premium.cyberacademy.lessons=db.premium.cyberacademy.lessons.filter(l=>l.id!==id);
+  persist(); renderLessonsList();
+}
+
+/* ==================== MESSAGES ==================== */
+function toggleMsgTarget(){ const sel=document.getElementById('msgTarget'); const grp=document.getElementById('msgEmailGroup'); if(grp) grp.style.display=sel.value==='one'?'block':'none'; }
+function sendMessage(){
+  const target=document.getElementById('msgTarget').value;
+  const email=target==='one'?document.getElementById('msgEmail').value.trim():'ALL';
+  const title=document.getElementById('msgTitle').value.trim();
+  const body=document.getElementById('msgBody').value.trim();
+  if(!title||!body){showToast('Fill fields','error');return;}
+  db.messages=db.messages||[];
+  db.messages.push({id:'M'+Date.now(),target,email,title,body,time:Date.now()});
+  persist();renderMessages();showToast('Sent');
+  document.getElementById('msgTitle').value='';document.getElementById('msgBody').value='';
+}
+function renderMessages(){
+  const el=document.getElementById('sentMessagesList'); if(!el)return;
+  const list=(db.messages||[]).slice().reverse();
+  if(!list.length){el.innerHTML='<div class="empty"><i class="fas fa-comment-slash"></i><p>No messages</p></div>';return;}
+  el.innerHTML=list.map(m=>`<div class="admin-card"><div class="card-head"><div><h4>${m.title}</h4><p>To: ${m.email}</p></div><button class="btn btn-red" onclick="delMessage('${m.id}')"><i class="fas fa-trash"></i></button></div><p style="font-size:12px;color:var(--text-muted)">${m.body}</p></div>`).join('');
+}
+function delMessage(id){ db.messages=(db.messages||[]).filter(x=>x.id!==id); persist(); renderMessages(); }
+
+/* ==================== SETTINGS ==================== */
+function saveSetting(key,val){ db.settings=db.settings||{}; db.settings[key]=val; persist(); showToast('Saved'); }
+function setEmergencyLockdown(enabled){ if(enabled&&!confirm('EMERGENCY LOCKDOWN ON karein? Sabhi user panels block ho jayenge. Admin panel accessible rahega.')){document.getElementById('setEmergencyLockdown').checked=false;return;} saveSetting('emergencyLockdown',!!enabled); }
+function renderSettings(){
+  db.settings=db.settings||{};
+  document.getElementById('setMaintenance').checked=!!db.settings.maintenance;
+  const secE=document.getElementById('secEmergency');if(secE)secE.checked=!!db.settings.emergencyLockdown;
+  const secP=document.getElementById('secPaymentLock');if(secP)secP.checked=!!db.settings.paymentDisabled;
+  const secS=document.getElementById('secSignupLock');if(secS)secS.checked=db.settings.signup===false;
+  const secM=document.getElementById('secMaintenance');if(secM)secM.checked=!!db.settings.maintenance;
+  const emergency=document.getElementById('setEmergencyLockdown');if(emergency)emergency.checked=!!db.settings.emergencyLockdown;
+  const emergencyMsg=document.getElementById('emergencyLockMessage');if(emergencyMsg)emergencyMsg.value=db.settings.emergencyLockMessage||'';
+  document.getElementById('setSignup').checked=db.settings.signup!==false;
+  document.getElementById('setAutoDeposit').checked=!!db.settings.autoDeposit;
+  document.getElementById('setLiveBot').checked=db.settings.liveBot!==false;
+  document.getElementById('setAntiDevtools').checked=!!db.settings.antiDevtools;
+  document.getElementById('setNoRightClick').checked=!!db.settings.noRightClick;
+  document.getElementById('setTrackIp').checked=db.settings.trackIp!==false;
+  document.getElementById('setSessionTimeout').value=db.settings.sessionTimeout||30;
+  document.getElementById('setBlockCopy').checked=db.settings.blockCopy!==false;
+}
+
+function exportData(){
+  const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup_'+Date.now()+'.json';a.click();
+  showToast('Exported');
+}
+
+function renderAll(){
+  try{refreshDashboard();}catch(e){}
+  try{renderReviews();}catch(e){}
+  try{renderVisitors();}catch(e){}
+  try{renderSecurityLogs();}catch(e){}
+  try{renderSubPlans();}catch(e){}
+  try{renderPremium();}catch(e){}
+  try{renderTasks();}catch(e){}
+  try{renderAds();}catch(e){}
+  try{renderTools();}catch(e){}
+  try{renderAdminMyTools();}catch(e){}
+  try{renderDeposits();}catch(e){}
+  try{renderUsers();}catch(e){}
+  try{renderOrders();}catch(e){}
+  try{renderContentConfig();}catch(e){}
+  try{renderMessages();}catch(e){}
+  try{renderSettings();}catch(e){}
+  try{renderSourceCodes();}catch(e){}
+}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  if(location.protocol==='file:'){const b=document.getElementById('adminLoginErr');if(b){b.style.display='block';b.textContent='⚠️ Page file se khula hai. Firebase login file:// par nahi chalta — website ke https link (Vercel/GitHub Pages) se kholein.';}}
+  const passEl=document.getElementById('adminPass');
+  if(passEl) passEl.addEventListener('keypress',e=>{if(e.key==='Enter')adminLogin();});
+  loadAdForEdit();
+});
+
+loadFirebase(()=>{
+  try{renderAll();}catch(e){}
+});
+</script>
+</body>
+  </html>
